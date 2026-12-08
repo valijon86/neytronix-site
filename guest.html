@@ -137,7 +137,7 @@ header.mm-open .btn.out.hb{color:var(--g)}
 .hero{padding-bottom:0}
 .logos{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 0 22px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 45%,rgba(0,0,0,.7))}
 .logos-cap{position:relative;z-index:1;max-width:calc(1240px + 2*max(5vw,16px));margin:0 auto;padding:0 max(5vw,16px) 14px;font:800 16px var(--fh);text-transform:uppercase;letter-spacing:.02em;color:#fff}
-.logos-row{position:relative;z-index:1;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 5%);mask:linear-gradient(90deg,transparent,#000 5%)}
+.logos-row{position:relative;z-index:1;overflow:hidden;margin-left:max(calc((100% - 1240px)/2),max(5vw,16px))}
 .logos-track{display:flex;align-items:center;width:max-content;animation:marq 40s linear infinite}
 .logos-row:hover .logos-track{animation-play-state:paused}
 @keyframes marq{to{transform:translateX(-50%)}}
@@ -218,7 +218,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 </div></header>
 <div class="mm-bg" id="mmBg"></div>
 <section class="hero">
-  <div class="hero-img"><video class="hero-video" id="heroVideo" muted playsinline preload="auto" aria-hidden="true"></video><video class="hero-video" id="heroVideo2" muted playsinline preload="auto" aria-hidden="true"></video><img class="hero-poster" src="video/robot-poster.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+  <div class="hero-img"><img class="hero-poster" src="video/robot-poster.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><video class="hero-video" id="heroVideo" muted playsinline preload="auto" aria-hidden="true"></video><video class="hero-video" id="heroVideo2" muted playsinline preload="auto" aria-hidden="true"></video>
 </div>
   <div class="wrap hero-in">
     <div class="tagline" data-i="tagline">NEYTRONIX: автоматизация и цифровые системы управления</div>
