@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NEYTRONIX — автоматизация</title>
+<link rel="preload" as="image" href="video/robot-poster.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;600;700;800;900&family=Fira+Sans:wght@400;500;600;700&family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -117,7 +118,7 @@ header.mm-open .btn.out.hb{color:var(--g)}
 /* первый экран */
 .hero{position:relative;min-height:min(760px,92vh);display:flex;align-items:center;background:#000;overflow:hidden}
 .hero-img{position:absolute;top:0;bottom:0;left:1.6%;right:2%}
-.hero-img .scene{width:100%;height:100%;display:block}
+.hero-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.05)}
 .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;filter:saturate(.85) contrast(1.05)}
 .hero-img.has-video .hero-video.on{opacity:1}
 .hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.3) 75%,rgba(0,0,0,.2) 100%),linear-gradient(180deg,rgba(0,0,0,.45) 0%,transparent 22%)}
@@ -217,82 +218,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 </div></header>
 <div class="mm-bg" id="mmBg"></div>
 <section class="hero">
-  <div class="hero-img"><video class="hero-video" id="heroVideo" muted playsinline preload="auto" aria-hidden="true"></video><video class="hero-video" id="heroVideo2" muted playsinline preload="auto" aria-hidden="true"></video><svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs>
-    <linearGradient id="sc-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#20262b"/><stop offset="1" stop-color="#3a3d3b"/></linearGradient>
-    <linearGradient id="sc-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4636"/><stop offset=".5" stop-color="#5e5940"/><stop offset="1" stop-color="#2b2a22"/></linearGradient>
-    <radialGradient id="sc-lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".95"/><stop offset=".4" stop-color="#ffc867" stop-opacity=".35"/><stop offset="1" stop-color="#ffc867" stop-opacity="0"/></radialGradient>
-    <radialGradient id="sc-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="sc-belt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b6f74"/><stop offset="1" stop-color="#9aa0a6"/></linearGradient>
-    <linearGradient id="sc-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5fae"/><stop offset="1" stop-color="#1d3d75"/></linearGradient>
-    <filter id="sc-soft"><feGaussianBlur stdDeviation="1.2"/></filter>
-  </defs>
-  <rect width="1200" height="700" fill="url(#sc-wall)"/>
-  <!-- задняя стена: окна и фермы -->
-  <g opacity=".55">
-    <rect x="80" y="70" width="1040" height="140" fill="#2b3238"/>
-    <g fill="#8a9aa6" opacity=".35"><rect x="110" y="90" width="120" height="60"/><rect x="260" y="90" width="120" height="60"/><rect x="410" y="90" width="120" height="60"/><rect x="560" y="90" width="120" height="60"/><rect x="710" y="90" width="120" height="60"/><rect x="860" y="90" width="120" height="60"/><rect x="1010" y="90" width="90" height="60"/></g>
-  </g>
-  <g stroke="#555b60" stroke-width="5" fill="none" opacity=".8">
-    <path d="M0 40 L1200 40 M0 40 L120 0 M240 40 L360 0 M480 40 L600 0 M720 40 L840 0 M960 40 L1080 0"/>
-    <path d="M0 40 L-200 700 M1200 40 L1450 700" stroke-width="10"/>
-  </g>
-  <!-- пол в перспективе -->
-  <path d="M-100 330 L1300 330 L1500 700 L-300 700 Z" fill="url(#sc-floor)"/>
-  <g stroke="#e5c94a" stroke-width="4" opacity=".55"><path d="M380 330 L120 700 M820 330 L1080 700"/></g>
-  <!-- лампы -->
-  <g><circle cx="250" cy="60" r="70" fill="url(#sc-lamp)"/><circle cx="600" cy="55" r="80" fill="url(#sc-lamp)"/><circle cx="950" cy="60" r="70" fill="url(#sc-lamp)"/>
-     <ellipse cx="600" cy="520" rx="420" ry="120" fill="url(#sc-glow)"/></g>
-  <!-- синие стеллажи / ограждения -->
-  <g fill="url(#sc-blue)" stroke="#16305c">
-    <path d="M60 180 h220 v190 h-220z"/><path d="M930 170 h230 v210 h-230z"/>
-  </g>
-  <g stroke="#9fb6d8" stroke-width="2" opacity=".5">
-    <path d="M60 230h220M60 280h220M60 330h220M930 225h230M930 280h230M930 335h230"/>
-  </g>
-  <g fill="#e8e4d6" opacity=".85">
-    <rect x="80" y="196" width="40" height="30"/><rect x="130" y="196" width="40" height="30"/><rect x="180" y="246" width="40" height="30"/><rect x="950" y="190" width="44" height="30"/><rect x="1010" y="245" width="44" height="30"/><rect x="1080" y="190" width="44" height="30"/>
-  </g>
-  <!-- конвейеры в перспективе -->
-  <g>
-    <path d="M430 340 L560 340 L470 700 L200 700 Z" fill="#2f3236"/>
-    <path d="M440 340 L550 340 L455 690 L225 690 Z" fill="url(#sc-belt)"/>
-    <g stroke="#3b3f44" stroke-width="5">
-      <path d="M430 380 L548 380 M415 430 L536 430 M396 490 L520 490 M372 560 L500 560 M342 640 L478 640"/>
-    </g>
-    <path d="M640 340 L770 340 L1000 700 L730 700 Z" fill="#2f3236"/>
-    <path d="M650 340 L760 340 L975 690 L745 690 Z" fill="url(#sc-belt)"/>
-    <g stroke="#3b3f44" stroke-width="5"><path d="M652 380 L770 380 M664 430 L786 430 M680 490 L810 490 M700 560 L840 560 M724 640 L874 640"/></g>
-  </g>
-  <!-- коробки на ленте -->
-  <g fill="#d9cfb4" stroke="#8c8068">
-    <path d="M470 400 h50 v34 h-50z"/><path d="M430 520 h70 v46 h-70z"/><path d="M690 420 h52 v36 h-52z"/><path d="M760 560 h76 v50 h-76z"/>
-  </g>
-  <!-- робот-манипулятор -->
-  <g fill="#e9e9e4" stroke="#7c7c76" stroke-width="2">
-    <ellipse cx="600" cy="560" rx="60" ry="18" fill="#3c3c38"/>
-    <rect x="570" y="470" width="60" height="90" rx="8"/>
-    <path d="M590 480 L520 360 L548 344 L622 470 Z"/>
-    <circle cx="534" cy="352" r="22"/>
-    <path d="M534 340 L650 300 L660 326 L548 366 Z"/>
-    <path d="M650 300 l22 -4 l8 40 l-22 4z" fill="#555"/>
-  </g>
-  <g fill="#16a500"><circle cx="600" cy="520" r="6"/></g>
-  <!-- шкаф управления с огнями -->
-  <g>
-    <rect x="300" y="230" width="90" height="120" fill="#c9ccc8" stroke="#7a7d7a"/>
-    <rect x="312" y="244" width="66" height="40" fill="#0f1a12"/>
-    <polyline points="316,276 330,266 342,270 356,256 372,262" fill="none" stroke="#5be35b" stroke-width="2"/>
-    <circle cx="322" cy="300" r="5" fill="#16a500"/><circle cx="340" cy="300" r="5" fill="#ffb020"/><circle cx="358" cy="300" r="5" fill="#16a500"/>
-    <rect x="800" y="225" width="90" height="125" fill="#c9ccc8" stroke="#7a7d7a"/>
-    <rect x="812" y="240" width="66" height="40" fill="#0f1a12"/>
-    <text x="845" y="266" fill="#5be35b" font-family="Roboto Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="16" text-anchor="middle">602°C</text>
-    <circle cx="822" cy="298" r="5" fill="#16a500"/><circle cx="840" cy="298" r="5" fill="#16a500"/><circle cx="858" cy="298" r="5" fill="#e33"/>
-  </g>
-  <!-- кабель-лотки под потолком -->
-  <g stroke="#7c8288" stroke-width="6" fill="none" opacity=".8"><path d="M0 150 C300 160 900 140 1200 150"/><path d="M0 170 C300 182 900 160 1200 172" stroke="#f0b400" stroke-width="3"/></g>
-  <rect width="1200" height="700" fill="#000" opacity=".18"/>
-</svg>
+  <div class="hero-img"><video class="hero-video" id="heroVideo" muted playsinline preload="auto" aria-hidden="true"></video><video class="hero-video" id="heroVideo2" muted playsinline preload="auto" aria-hidden="true"></video><img class="hero-poster" src="video/robot-poster.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
 </div>
   <div class="wrap hero-in">
     <div class="tagline" data-i="tagline">NEYTRONIX: автоматизация и цифровые системы управления</div>
