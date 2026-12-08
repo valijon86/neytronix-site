@@ -66,6 +66,7 @@ header.mm-open .btn.out.hb{color:var(--g)}
 .mm-bg.on{opacity:1;visibility:visible;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility 0s}
 @media(min-width:1181px){
   .dd-m{display:grid;position:absolute;top:calc(100% + 28px);left:max(5vw,16px);right:max(5vw,16px);background:#fff;color:#111;grid-template-columns:1.75fr 1fr;gap:40px;padding:40px;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-14px);pointer-events:none;transition:opacity .4s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1),visibility 0s linear .55s}
+  .dd-m::before{content:'';position:absolute;left:0;right:0;top:-30px;height:30px}
   .dd-b[aria-expanded=true]+.dd-m{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),visibility 0s}
   .dd-m .mm-it,.dd-m .mm-bar,.dd-m .mm-side{opacity:0;transform:translateY(8px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
   .dd-b[aria-expanded=true]+.dd-m .mm-it,.dd-b[aria-expanded=true]+.dd-m .mm-bar,.dd-b[aria-expanded=true]+.dd-m .mm-side{opacity:1;transform:none}
@@ -672,17 +673,26 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   const nav = $('nav'), burger = $('burger');
   burger.addEventListener('click', () => { const o = nav.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
   const hdr = document.querySelector('header'), mmBg = $('mmBg');
+  const canHover = matchMedia('(hover: hover) and (min-width: 1181px)');
   const syncMM = () => { const o = !!nav.querySelector('.dd-b[aria-expanded=true]') && innerWidth > 1180; hdr.classList.toggle('mm-open', o); mmBg.classList.toggle('on', o); };
   const closeMM = () => { nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); syncMM(); };
   nav.addEventListener('click', e => {
     const b = e.target.closest('.dd-b');
-    if (b) { const o = b.getAttribute('aria-expanded') !== 'true'; nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); b.setAttribute('aria-expanded', o); syncMM(); return; }
+    if (b) { if (canHover.matches) { openMM(b); return; } const o = b.getAttribute('aria-expanded') !== 'true'; nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); b.setAttribute('aria-expanded', o); syncMM(); return; }
     if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); closeMM(); }
   });
   mmBg.addEventListener('click', closeMM);
   document.addEventListener('click', e => { if (!e.target.closest('header')) closeMM(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMM(); });
   addEventListener('resize', syncMM);
+  // Компьютер: меню открывается при наведении; закрытие с паузой, чтобы панель не мигала при переводе курсора
+  let mmT = 0;
+  const openMM = b => { clearTimeout(mmT); if (b.getAttribute('aria-expanded') === 'true') return; nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', x === b)); syncMM(); };
+  nav.querySelectorAll('.dd').forEach(dd => {
+    dd.addEventListener('mouseenter', () => { if (canHover.matches) { clearTimeout(mmT); mmT = setTimeout(() => openMM(dd.querySelector('.dd-b')), 90); } });
+  });
+  hdr.addEventListener('mouseleave', () => { if (canHover.matches) { clearTimeout(mmT); mmT = setTimeout(closeMM, 280); } });
+  hdr.addEventListener('mouseenter', () => { if (canHover.matches && nav.querySelector('.dd-b[aria-expanded=true]')) clearTimeout(mmT); });
 
   renderAll();
   for (const k of Object.keys(DATA)) load(k).then(v => { DATA[k] = v; renderAll(); });
