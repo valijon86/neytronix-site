@@ -28,7 +28,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .btn.out{color:#e8ffe0}.btn.out:hover{background:rgba(22,165,0,.15)}
 .btn:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
 /* полоса и шапка */
-.promo{background:var(--g);font:600 14px var(--fh)}
+.promo{position:relative;z-index:6;background:var(--g);font:600 14px var(--fh)}
 .promo-in{max-width:calc(1240px + 2*max(5vw,16px));margin:0 auto;padding:9px max(5vw,16px);display:flex;align-items:center;gap:22px}
 .promo-l{display:flex;align-items:center;gap:10px;text-decoration:none}.promo-l svg{width:18px;height:18px;fill:#fff;flex:none}
 .promo .spacer{flex:1}
@@ -46,15 +46,53 @@ header .wrap{max-width:calc(1240px + 2*max(5vw,16px));display:flex;align-items:c
 .logo i{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 30% 70%,#1668ff,#5cf2ff)}
 .logo b{color:var(--g);font-weight:800}
 nav{display:flex;gap:6px;flex:1;justify-content:center}
-.dd{position:relative}
-.dd-b{display:flex;align-items:center;gap:7px;background:none;border:0;color:#fff;font:700 16px var(--fh);padding:10px 10px;cursor:pointer;white-space:nowrap}
-.dd-b .cv{width:11px;height:7px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .15s}
-.dd:hover .dd-b,.dd-b[aria-expanded=true]{color:var(--g2)}
+.dd{position:static}
+header .wrap{position:relative}
+.dd-b{display:flex;align-items:center;gap:7px;background:none;border:0;color:#fff;font:700 16px var(--fh);padding:12px 12px;cursor:pointer;white-space:nowrap;transition:background .35s cubic-bezier(.22,1,.36,1),color .35s cubic-bezier(.22,1,.36,1)}
+.dd-b .cv{width:11px;height:7px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.dd-b:hover{color:var(--g2)}
 .dd-b[aria-expanded=true] .cv{transform:rotate(180deg)}
-.dd-m{display:none;position:absolute;top:100%;left:0;min-width:230px;background:#fff;color:#111;padding:8px 0;box-shadow:0 14px 30px rgba(0,0,0,.35);border-top:3px solid var(--g)}
-.dd:hover .dd-m,.dd:focus-within .dd-m,.dd-b[aria-expanded=true]+.dd-m{display:block}
-.dd-m a{display:block;padding:10px 18px;text-decoration:none;font-weight:500;white-space:nowrap}
-.dd-m a:hover{background:#f1f7ef;color:var(--g)}
+.dd-m{display:none}
+/* мега-меню: белая шапка, широкая панель, затемнение страницы; все переходы мягкие */
+header{transition:background .45s cubic-bezier(.22,1,.36,1),color .45s cubic-bezier(.22,1,.36,1),box-shadow .45s cubic-bezier(.22,1,.36,1)}
+header .logo,header .btn{transition:color .45s cubic-bezier(.22,1,.36,1),background .45s cubic-bezier(.22,1,.36,1)}
+header.mm-open{background:#fff;color:#111;box-shadow:0 1px 0 #e6e6e6}
+header.mm-open .logo{color:#111}
+header.mm-open .dd-b{color:#222}
+header.mm-open .dd-b:hover{color:var(--g)}
+header.mm-open .dd-b[aria-expanded=true]{background:#e9f7e6;color:#1d1d1d}
+header.mm-open .btn.out.hb{color:var(--g)}
+.mm-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:4;opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s}
+.mm-bg.on{opacity:1;visibility:visible;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility 0s}
+@media(min-width:1181px){
+  .dd-m{display:grid;position:absolute;top:calc(100% + 28px);left:max(5vw,16px);right:max(5vw,16px);background:#fff;color:#111;grid-template-columns:1.75fr 1fr;gap:40px;padding:40px;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-14px);pointer-events:none;transition:opacity .4s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1),visibility 0s linear .55s}
+  .dd-b[aria-expanded=true]+.dd-m{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),visibility 0s}
+  .dd-m .mm-it,.dd-m .mm-bar,.dd-m .mm-side{opacity:0;transform:translateY(8px);transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+  .dd-b[aria-expanded=true]+.dd-m .mm-it,.dd-b[aria-expanded=true]+.dd-m .mm-bar,.dd-b[aria-expanded=true]+.dd-m .mm-side{opacity:1;transform:none}
+  .dd-m .mm-it:nth-child(3){transition-delay:.04s}.dd-m .mm-it:nth-child(4){transition-delay:.08s}.dd-m .mm-it:nth-child(5){transition-delay:.12s}.dd-m .mm-bar{transition-delay:.14s}.dd-m .mm-side{transition-delay:.1s}
+}
+.mm-main h4{margin:0 0 22px;font:800 24px/1.1 var(--fh)}
+.mm-main h4 a{color:var(--g);text-decoration:none}
+.mm-main h4 a:hover{text-decoration:underline}
+.mm-it{display:grid;grid-template-columns:26px 1fr;gap:4px 12px;padding:10px 0;text-decoration:none;color:#111}
+.mm-it i{grid-row:span 2;width:26px;height:26px;display:grid;place-items:center;background:#e2f5de;color:var(--g);transition:background .35s cubic-bezier(.22,1,.36,1),color .35s cubic-bezier(.22,1,.36,1)}
+.mm-it i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mm-it b{font:700 15px var(--fh);text-transform:uppercase;letter-spacing:.02em;transition:color .35s cubic-bezier(.22,1,.36,1)}
+.mm-it span{font-size:14px;color:#555}
+.mm-it:hover b{color:var(--g)}.mm-it:hover i{background:var(--g);color:#fff}
+.mm-bar{display:flex;align-items:center;gap:12px;margin-top:22px;padding:18px 22px;border:3px solid var(--g);background:linear-gradient(90deg,#1d1d1f 18%,#3c3f56 45%,#2c8f3a 78%,var(--g));color:#fff;text-decoration:none;font:800 24px var(--fh)}
+.mm-bar em{color:var(--g2);font-style:normal}
+.mm-side{background:#e3fbe0;border:1px solid var(--g);padding:40px;display:flex;flex-direction:column}
+.mm-side small{color:var(--g);font:800 18px var(--fh);letter-spacing:.06em;text-transform:uppercase}
+.mm-side h5{margin:8px 0 28px;font:800 30px/1.05 var(--fh);text-transform:uppercase;color:#111}
+.mm-card{margin-top:auto;position:relative;display:block;min-height:200px;background:#262626 url(video/menu.jpg) right center/60% auto no-repeat;color:#fff;text-decoration:none;padding:26px;overflow:hidden}
+.mm-card::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#262626 38%,rgba(38,38,38,.3) 75%,rgba(38,38,38,0))}
+.mm-card>*{position:relative}
+.mm-card strong{display:block;font:800 22px/1 var(--fh);text-transform:uppercase;max-width:58%}
+.mm-card strong em{display:block;font-size:34px;font-style:normal;margin-top:6px}
+.mm-card strong em b{color:var(--g)}
+.mm-card span{display:inline-block;margin-top:18px;background:var(--g);padding:9px 16px;font:700 13px var(--fb);transition:background .35s cubic-bezier(.22,1,.36,1)}
+.mm-card:hover span{background:#1fc000}
 .m-only{display:none}
 .hb{min-height:52px;padding:0 24px;font:700 16px var(--fh);text-transform:uppercase;white-space:nowrap;flex:none}
 .btn.out.hb{color:#fff}
@@ -68,8 +106,10 @@ nav{display:flex;gap:6px;flex:1;justify-content:center}
   nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;color:#111;flex-direction:column;gap:0;padding:6px max(4vw,16px) 16px;border-top:3px solid var(--g);box-shadow:0 14px 30px rgba(0,0,0,.4)}
   nav.open{display:flex}
   .dd-b{color:#111;width:100%;justify-content:space-between;padding:14px 0;font-size:18px;border-bottom:1px solid #eee}
-  .dd:hover .dd-m{display:none}.dd-b[aria-expanded=true]+.dd-m{display:block;position:static;box-shadow:none;border:0;padding:0 0 8px}
-  .dd:hover .dd-b{color:#111}
+  .dd-b[aria-expanded=true]+.dd-m{display:block;padding:4px 0 10px}
+  .dd-b:hover{color:#111}
+  .mm-side,.mm-bar,.mm-main h4{display:none}
+  .mm-it{padding:8px 0}
   nav .m-only{padding:14px 0;font:700 18px var(--fh);text-decoration:none}
 }
 @media(max-width:560px){.promo-l span{font-size:13px}.signin{display:none}}
@@ -169,11 +209,12 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 <div class="top" id="top">
 <header><div class="wrap">
   <a class="logo" href="#top"><i></i><span>NEYTRON<b>IX</b></span></a>
-  <nav id="nav"><div class="dd"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mSol">Решения</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"><a data-i="nServices" href="#services">Услуги</a><a data-i="mScada" href="#services">SCADA и мониторинг</a><a data-i="mKip" href="#services">АСУТП и КИП</a><a data-i="mApps" href="#services">Приложения и боты</a></div></div><div class="dd"><button type="button" class="dd-b" aria-expanded="false"><span data-i="nProjects">Проекты</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"><a data-i="mAllProj" href="#projects">Все проекты</a><a data-i="mDemo1" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener">Мониторинг ОВЕН ТРМ1 ↗</a><a data-i="mDemo2" href="https://webkipcrmz.netlify.app/" target="_blank" rel="noopener">Учёт поверки КИПиА ↗</a></div></div><div class="dd"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mRes">Ресурсы</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"><a data-i="nNews" href="#news">Новости</a><a data-i="nLib" href="library.html">Библиотека</a><a data-i="nStore" href="store.html">Магазин</a></div></div><div class="dd"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mCo">Компания</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"><a data-i="nAbout" href="#about">О нас</a><a data-i="nPartners" href="#partners">Партнёры</a><a data-i="mContacts" href="#contacts-f">Контакты</a></div></div><a class="m-only" data-i="nLogin" href="login.html">Войти</a></nav>
+  <nav id="nav"><div class="dd" data-mm="sol"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mSol">Решения</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="proj"><button type="button" class="dd-b" aria-expanded="false"><span data-i="nProjects">Проекты</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="res"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mRes">Ресурсы</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="co"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mCo">Компания</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><a class="m-only" data-i="nLogin" href="login.html">Войти</a></nav>
   <a class="btn hb out" id="hdrBtn" data-i="discussShortU" href="https://t.me/Abdulaziz_M21">Обсудить проект</a>
   <a class="btn hb pri" data-i="seeU" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener">Смотреть в деле</a>
   <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Меню"><i></i><i></i><i></i></button>
 </div></header>
+<div class="mm-bg" id="mmBg"></div>
 <section class="hero">
   <div class="hero-img"><video class="hero-video" id="heroVideo" muted playsinline preload="auto" aria-hidden="true"></video><video class="hero-video" id="heroVideo2" muted playsinline preload="auto" aria-hidden="true"></video><svg class="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
@@ -492,6 +533,45 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
     $('strip').innerHTML = `<div class="logos-track">${one}${one.replace(/<span /g, '<span aria-hidden="true" ')}</div>`;
   }
 
+  // Мега-меню: содержимое по языкам (иконки — простые линейные SVG)
+  const IC = {
+    scada:'<path d="M3 4h18v12H3zM8 20h8M12 16v4"/><path d="M6 12l3-3 3 2 5-5"/>',
+    kip:'<circle cx="12" cy="13" r="7"/><path d="M12 13l4-3M12 6V4"/>',
+    rep:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 13h6M9 17h6M9 9h3"/>',
+    app:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+    ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+    news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
+    book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>',
+    cart:'<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+    team:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/>',
+    hand:'<path d="M3 12l4-4 5 3 5-3 4 4-9 8z"/>',
+    pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'
+  };
+  const TG = 'https://t.me/Abdulaziz_M21';
+  const MENU = {
+    ru: {
+      sol:{h:['Все решения NEYTRONIX','#services'],it:[['scada','SCADA и мониторинг','Каждый датчик и прибор онлайн, в реальном времени.','#services'],['kip','АСУТП и КИП','Шкафы, ПЛК и датчики: от проекта до пуско-наладки.','#services'],['rep','Отчёты и аналитика','Смены, аварии, тренды и выгрузка в PDF.','#services'],['app','Приложения и боты','Сайты, приложения и Telegram-боты под задачу.','#services']],bar:['Веб-SCADA <em>в деле</em>','https://crmzscada.netlify.app/']},
+      proj:{h:['Все проекты','#projects'],it:[['ext','Мониторинг ОВЕН ТРМ1','Печи, пирометр и датчики цеха онлайн.','https://crmzscada.netlify.app/'],['ext','Учёт поверки КИПиА','Сроки поверки всех приборов под контролем.','https://webkipcrmz.netlify.app/'],['scada','Панель мониторинга','Обзор цеха, графики и сменные отчёты.','#projects']],bar:['Обсудить <em>свой проект</em>',TG]},
+      res:{h:['Ресурсы','#news'],it:[['news','Новости','Что нового в проектах и компании.','#news'],['book','Библиотека','Документация, схемы и инструкции.','library.html'],['cart','Магазин','Датчики, модули и готовые решения.','store.html']],bar:['Задать <em>вопрос инженеру</em>',TG]},
+      co:{h:['О компании','#about'],it:[['team','О нас','Кто мы и как работаем.','#about'],['hand','Партнёры','С кем делаем проекты.','#partners'],['pin','Контакты','Телефон, Telegram и адрес.','#contacts-f']],bar:['Связаться <em>с нами</em>',TG]},
+      side:['NEYTRONIX','Датчики на связи. Процесс на виду.','Веб-SCADA','Смотреть в деле']
+    },
+    uz: {
+      sol:{h:['NEYTRONIX barcha yechimlari','#services'],it:[['scada','SCADA va monitoring','Har bir datchik va asbob onlayn, real vaqtda.','#services'],['kip','TJABT va NOʻA','Shkaflar, PLK va datchiklar: loyihadan ishga tushirishgacha.','#services'],['rep','Hisobotlar va tahlil','Smenalar, avariyalar, trendlar va PDF eksport.','#services'],['app','Ilovalar va botlar','Vazifaga mos saytlar, ilovalar va Telegram-botlar.','#services']],bar:['Veb-SCADA <em>amalda</em>','https://crmzscada.netlify.app/']},
+      proj:{h:['Barcha loyihalar','#projects'],it:[['ext','OVEN TRM1 monitoringi','Pechlar, pirometr va sex datchiklari onlayn.','https://crmzscada.netlify.app/'],['ext','NOʻA qiyoslash hisobi','Barcha asboblarning qiyoslash muddatlari nazoratda.','https://webkipcrmz.netlify.app/'],['scada','Monitoring paneli','Sex holati, grafiklar va smena hisobotlari.','#projects']],bar:['Oʻz loyihangizni <em>muhokama qiling</em>',TG]},
+      res:{h:['Resurslar','#news'],it:[['news','Yangiliklar','Loyihalar va kompaniyadagi yangiliklar.','#news'],['book','Kutubxona','Hujjatlar, sxemalar va yoʻriqnomalar.','library.html'],['cart','Doʻkon','Datchiklar, modullar va tayyor yechimlar.','store.html']],bar:['Muhandisga <em>savol bering</em>',TG]},
+      co:{h:['Kompaniya haqida','#about'],it:[['team','Biz haqimizda','Kimmiz va qanday ishlaymiz.','#about'],['hand','Hamkorlar','Kim bilan loyiha qilamiz.','#partners'],['pin','Kontaktlar','Telefon, Telegram va manzil.','#contacts-f']],bar:['Biz bilan <em>bogʻlaning</em>',TG]},
+      side:['NEYTRONIX','Datchiklar aloqada. Jarayon koʻz oldida.','Veb-SCADA','Amalda koʻrish']
+    }
+  };
+  function renderMenu(){
+    const M = MENU[lang] || MENU.ru, ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
+    document.querySelectorAll('.dd[data-mm]').forEach(dd => {
+      const m = M[dd.dataset.mm]; if (!m) return;
+      dd.querySelector('.dd-m').innerHTML = `<div class="mm-main"><h4><a href="${m.h[1]}">${esc(m.h[0])} →</a></h4>${m.it.map(([ic, ti, de, u]) => `<a class="mm-it" href="${u}"${ext(u)}><i><svg viewBox="0 0 24 24">${IC[ic]}</svg></i><b>${esc(ti)}</b><span>${esc(de)}</span></a>`).join('')}<a class="mm-bar" href="${m.bar[1]}"${ext(m.bar[1])}>${m.bar[0]} →</a></div><div class="mm-side"><small>${M.side[0]}</small><h5>${esc(M.side[1])}</h5><a class="mm-card" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener"><strong>${M.side[2]}<em>NEYTRON<b>IX</b></em></strong><span>${esc(M.side[3])} →</span></a></div>`;
+    });
+  }
+
   // Статичные надписи: русский текст берётся из разметки, узбекский — из UI_UZ
   const UI_RU = {};
   document.querySelectorAll('[data-i]').forEach(el => { UI_RU[el.dataset.i] ??= el.innerHTML; });
@@ -500,7 +580,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
     document.title = t('title');
     document.querySelectorAll('[data-i]').forEach(el => { const v = (lang === 'uz' ? UI_UZ : UI_RU)[el.dataset.i]; if (v != null) el.innerHTML = v; });
     document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
-    renderSite(); renderProjects(); renderNews(); renderPartners(); renderStrip();
+    renderMenu(); renderSite(); renderProjects(); renderNews(); renderPartners(); renderStrip();
     reveal();
   }
   document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
@@ -591,12 +671,18 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   // Меню-бургер
   const nav = $('nav'), burger = $('burger');
   burger.addEventListener('click', () => { const o = nav.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
+  const hdr = document.querySelector('header'), mmBg = $('mmBg');
+  const syncMM = () => { const o = !!nav.querySelector('.dd-b[aria-expanded=true]') && innerWidth > 1180; hdr.classList.toggle('mm-open', o); mmBg.classList.toggle('on', o); };
+  const closeMM = () => { nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); syncMM(); };
   nav.addEventListener('click', e => {
     const b = e.target.closest('.dd-b');
-    if (b) { const o = b.getAttribute('aria-expanded') !== 'true'; nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); b.setAttribute('aria-expanded', o); return; }
-    if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); }
+    if (b) { const o = b.getAttribute('aria-expanded') !== 'true'; nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); b.setAttribute('aria-expanded', o); syncMM(); return; }
+    if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); closeMM(); }
   });
-  document.addEventListener('click', e => { if (!e.target.closest('header')) nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); });
+  mmBg.addEventListener('click', closeMM);
+  document.addEventListener('click', e => { if (!e.target.closest('header')) closeMM(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMM(); });
+  addEventListener('resize', syncMM);
 
   renderAll();
   for (const k of Object.keys(DATA)) load(k).then(v => { DATA[k] = v; renderAll(); });
