@@ -95,6 +95,12 @@ header.mm-open .btn.out.hb{color:var(--g)}
 .mm-card strong em b{color:var(--g)}
 .mm-card span{display:inline-block;margin-top:18px;background:var(--g);padding:9px 16px;font:700 13px var(--fb);transition:background .16s cubic-bezier(.22,1,.36,1)}
 .mm-card:hover span{background:#1fc000}
+/* кнопка «Наверх» */
+.to-top{position:fixed;right:max(2vw,16px);bottom:24px;z-index:7;width:52px;height:52px;display:grid;place-items:center;background:var(--g);color:#fff;border:0;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .3s cubic-bezier(.22,1,.36,1),background .2s,visibility 0s linear .3s}
+.to-top.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .3s cubic-bezier(.22,1,.36,1),background .2s,visibility 0s}
+.to-top:hover{background:#1fc000}
+.to-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.to-top:hover svg{transform:translateY(-3px)}
 .m-only{display:none}
 .hb{min-height:52px;padding:0 24px;font:700 16px var(--fh);text-transform:uppercase;white-space:nowrap;flex:none}
 .btn.out.hb{color:#fff}
@@ -280,6 +286,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   <div><h3 data-i="fSections">Разделы</h3><a data-i="nServices" href="#services">Услуги</a><br><a data-i="nProjects" href="#projects">Проекты</a><br><a data-i="nLib" href="library.html">Библиотека</a><br><a data-i="nStore" href="store.html">Магазин</a><br><a data-i="nLogin" href="login.html">Войти</a></div>
 </div></footer>
 
+<button class="to-top" id="toTop" type="button" aria-label="Наверх" data-i-al="toTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>
 {
   // Резервные данные: снимок /api/storage на 07.12.2026, показывается, если API недоступно (например, в превью).
@@ -618,6 +625,13 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   });
   hdr.addEventListener('mouseleave', () => { if (canHover.matches) { clearTimeout(mmT); mmT = setTimeout(closeMM, 160); } });
   hdr.addEventListener('mouseenter', () => { if (canHover.matches && nav.querySelector('.dd-b[aria-expanded=true]')) clearTimeout(mmT); });
+
+  // Кнопка «Наверх»: появляется после первого экрана, плавно прокручивает к началу
+  const toTop = $('toTop');
+  const onScrollTop = () => toTop.classList.toggle('on', scrollY > innerHeight * .8);
+  addEventListener('scroll', onScrollTop, {passive:true}); onScrollTop();
+  toTop.addEventListener('click', () => scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+  toTop.setAttribute('aria-label', lang === 'uz' ? 'Yuqoriga' : 'Наверх');
 
   renderAll();
   for (const k of Object.keys(DATA)) load(k).then(v => { DATA[k] = v; renderAll(); });
