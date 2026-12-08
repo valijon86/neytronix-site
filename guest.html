@@ -210,7 +210,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 </div></div>
 <div class="top" id="top">
 <header><div class="wrap">
-  <a class="logo" href="#top"><i></i><span>NEYTRON<b>IX</b></span></a>
+  <a class="logo" href="#top"><i></i><span>NEYTRO<b>NIX</b></span></a>
   <nav id="nav"><div class="dd" data-mm="sol"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mSol">Решения</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="proj"><button type="button" class="dd-b" aria-expanded="false"><span data-i="nProjects">Проекты</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="res"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mRes">Ресурсы</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="co"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mCo">Компания</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><a class="m-only" data-i="nLogin" href="login.html">Войти</a></nav>
   <a class="btn hb out" id="hdrBtn" data-i="discussShortU" href="https://t.me/Abdulaziz_M21">Обсудить проект</a>
   <a class="btn hb pri" data-i="seeU" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener">Смотреть в деле</a>
@@ -275,7 +275,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <div><a class="logo" href="#top"><i></i><span>NEYTRON<b>IX</b></span></a><p data-i="fTag">Автоматизация, КИП, SCADA и приложения.</p></div>
+  <div><a class="logo" href="#top"><i></i><span>NEYTRO<b>NIX</b></span></a><p data-i="fTag">Автоматизация, КИП, SCADA и приложения.</p></div>
   <div id="contacts-f"><h3 data-i="fContacts">Контакты</h3><div id="contacts"></div></div>
   <div><h3 data-i="fSections">Разделы</h3><a data-i="nServices" href="#services">Услуги</a><br><a data-i="nProjects" href="#projects">Проекты</a><br><a data-i="nLib" href="library.html">Библиотека</a><br><a data-i="nStore" href="store.html">Магазин</a><br><a data-i="nLogin" href="login.html">Войти</a></div>
 </div></footer>
@@ -494,7 +494,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
     const M = MENU[lang] || MENU.ru, ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
     document.querySelectorAll('.dd[data-mm]').forEach(dd => {
       const m = M[dd.dataset.mm]; if (!m) return;
-      dd.querySelector('.dd-m').innerHTML = `<div class="mm-main"><h4><a href="${m.h[1]}">${esc(m.h[0])} →</a></h4>${m.it.map(([ic, ti, de, u]) => `<a class="mm-it" href="${u}"${ext(u)}><i><svg viewBox="0 0 24 24">${IC[ic]}</svg></i><b>${esc(ti)}</b><span>${esc(de)}</span></a>`).join('')}<a class="mm-bar" href="${m.bar[1]}"${ext(m.bar[1])}>${m.bar[0]} →</a></div><div class="mm-side"><small>${M.side[0]}</small><h5>${esc(M.side[1])}</h5><a class="mm-card" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener"><strong>${M.side[2]}<em>NEYTRON<b>IX</b></em></strong><span>${esc(M.side[3])} →</span></a></div>`;
+      dd.querySelector('.dd-m').innerHTML = `<div class="mm-main"><h4><a href="${m.h[1]}">${esc(m.h[0])} →</a></h4>${m.it.map(([ic, ti, de, u]) => `<a class="mm-it" href="${u}"${ext(u)}><i><svg viewBox="0 0 24 24">${IC[ic]}</svg></i><b>${esc(ti)}</b><span>${esc(de)}</span></a>`).join('')}<a class="mm-bar" href="${m.bar[1]}"${ext(m.bar[1])}>${m.bar[0]} →</a></div><div class="mm-side"><small>${M.side[0]}</small><h5>${esc(M.side[1])}</h5><a class="mm-card" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener"><strong>${M.side[2]}<em>NEYTRO<b>NIX</b></em></strong><span>${esc(M.side[3])} →</span></a></div>`;
     });
   }
 
