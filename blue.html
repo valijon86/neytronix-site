@@ -102,7 +102,9 @@ header.mm-open .btn.out.hb{color:var(--g)}
 .to-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.22,1,.36,1)}
 .to-top:hover svg{transform:translateY(-3px)}
 /* закреплённая шапка: при прокрутке вниз — белая, всегда сверху */
-header.stuck{position:fixed;background:#fff;color:#0f101a;box-shadow:0 6px 24px rgba(0,0,0,.18);animation:hdrIn .32s cubic-bezier(.22,1,.36,1)}
+body.stuck{padding-top:var(--ph,38px)}
+body.stuck .promo{position:fixed;top:0;left:0;right:0;animation:hdrIn .32s cubic-bezier(.22,1,.36,1)}
+header.stuck{position:fixed;top:var(--ph,38px);background:#fff;color:#0f101a;box-shadow:0 6px 24px rgba(0,0,0,.18);animation:hdrIn .32s cubic-bezier(.22,1,.36,1)}
 header.stuck .wrap{padding-top:12px;padding-bottom:12px}
 header.stuck .logo{color:#0f101a}
 header.stuck .dd-b{color:#1d212d}
@@ -856,7 +858,12 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   hdr.addEventListener('mouseenter', () => { if (canHover.matches && nav.querySelector('.dd-b[aria-expanded=true]')) clearTimeout(mmT); });
 
   // Закреплённая шапка: после первых ~160 px прокрутки шапка фиксируется сверху на белом фоне
-  const onScrollHdr = () => hdr.classList.toggle('stuck', scrollY > 160);
+  const promoEl = document.querySelector('.promo');
+  const onScrollHdr = () => {
+    const on = scrollY > 160;
+    if (on && !document.body.classList.contains('stuck')) document.documentElement.style.setProperty('--ph', promoEl.offsetHeight + 'px');
+    hdr.classList.toggle('stuck', on); document.body.classList.toggle('stuck', on);
+  };
   addEventListener('scroll', onScrollHdr, {passive:true}); onScrollHdr();
   // Кнопка «Наверх»: появляется после первого экрана, плавно прокручивает к началу
   const toTop = $('toTop');
