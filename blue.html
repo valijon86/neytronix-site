@@ -13,23 +13,23 @@
    PICTURE: живая мнемосхема «датчик → шлюз → сервер → панель» с бегущим сигналом.
    COLOUR and TYPE: чёрный #000, графит #212/#333/#444, зелёный #16a500; RU: Roboto Condensed 800 + Roboto; UZ: Barlow 900 + Barlow (как на machinemetrics.com).
    LAYOUT: зелёная полоса сверху, чёрный первый экран, лента протоколов, графитовые полосы, зелёный призыв, чёрный подвал. */
-:root{--fh:'Fira Sans Condensed','Arial Narrow',sans-serif;--fb:'Fira Sans','Segoe UI',Arial,sans-serif;--g:#1661F0;--g2:#6CC4FF;--k:#000;--d1:#212121;--d2:#333;--d3:#444;--w:#fff;--mut:#bdbdbd;color-scheme:dark}
+:root{--fh:'Fira Sans Condensed','Arial Narrow',sans-serif;--fb:'Fira Sans','Segoe UI',Arial,sans-serif;--g:#2867B2;--g2:#8DB9E8;--k:#000;--d1:#212121;--d2:#333;--d3:#444;--w:#fff;--mut:#bdbdbd;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--k);color:var(--w);font:17px/1.6 var(--fb);overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-family:var(--fh);font-weight:800;text-transform:uppercase;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:.005em}
 h1{font-size:clamp(40px,6vw,76px)}h2{font-size:clamp(34px,4.6vw,60px)}h3{font-size:24px;line-height:1.1}
-.gr{color:var(--g)}
+.gr{color:#5E9BDB}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding:clamp(56px,7vw,110px) max(5vw,16px)}
 html{scroll-padding-top:80px;scroll-behavior:smooth}
 .eyebrow{display:none!important;color:var(--g);font-family:var(--fh);font-weight:700;text-transform:uppercase;font-size:16px;letter-spacing:.04em;margin-bottom:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;font-weight:600;text-decoration:none;border:2px solid var(--g);font-size:16px;transition:.15s}
-.btn.pri{background:var(--g);color:#fff}.btn.pri:hover{background:#0F4FD0;border-color:#0F4FD0}
-.btn.out{color:#e6f1ff}.btn.out:hover{background:rgba(22,97,240,.15)}
+.btn.pri{background:var(--g);color:#fff}.btn.pri:hover{background:#1F5491;border-color:#1F5491}
+.btn.out{color:#e6f1ff}.btn.out:hover{background:rgba(40,103,178,.18)}
 .btn:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
 /* полоса и шапка */
-.promo{position:relative;z-index:6;background:var(--g);font:600 14px var(--fh)}
+.promo{position:relative;z-index:6;background:#12294A;font:600 14px var(--fh)}
 .promo-in{max-width:calc(1240px + 2*max(5vw,16px));margin:0 auto;padding:9px max(5vw,16px);display:flex;align-items:center;gap:22px}
 .promo-l{display:flex;align-items:center;gap:10px;text-decoration:none}.promo-l svg{width:18px;height:18px;fill:#fff;flex:none}
 .promo .spacer{flex:1}
@@ -45,7 +45,7 @@ header{position:absolute;top:0;left:0;right:0;z-index:5;color:#fff}
 header .wrap{max-width:calc(1240px + 2*max(5vw,16px));display:flex;align-items:center;gap:14px;padding:18px max(5vw,16px)}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--fh);font-weight:800;font-size:26px;letter-spacing:.03em;text-decoration:none;flex:none;color:#fff}
 .logo i{display:none}.logo .lg{width:34px;height:34px;flex:none;display:block}
-.logo b{color:var(--g);font-weight:800}
+.logo b{color:#4A8AD4;font-weight:800}
 nav{display:flex;gap:6px;flex:1;justify-content:center}
 .dd{position:static}
 header .wrap{position:relative}
@@ -187,9 +187,9 @@ header.stuck .burger i{background:#111}
 .news time{font-family:var(--fh);font-weight:700;color:var(--g);font-size:16px}
 .partner{display:flex;gap:18px;align-items:center;text-decoration:none}
 .partner .ic{width:60px;height:60px;flex:none;display:grid;place-items:center;font-family:var(--fh);font-weight:800;font-size:30px;background:var(--g)}
-.cta{background:var(--g);text-align:center}
+.cta{background:linear-gradient(135deg,#10243f,#1c4174);text-align:center}
 .cta p{font-size:19px;margin:16px auto 30px;max-width:640px}
-.cta .btn{background:#000;border-color:#000;color:#fff}.cta .btn:hover{background:#1d1d1d}
+.cta .btn{background:var(--g);border-color:var(--g);color:#fff}.cta .btn:hover{background:#1F5491;border-color:#1F5491}
 footer{background:var(--k);color:#bdbdbd;font-size:16px;border-top:1px solid #1d1d1d}
 footer{padding-bottom:0!important}
 footer .wrap{max-width:none}
@@ -431,7 +431,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   const loc = (obj, field, builtIn) => lang === 'uz' ? (obj?.[field + '_uz'] || builtIn || obj?.[field] || '') : (obj?.[field] || '');
 
   /* ---------- Тематические иллюстрации к проектам (свои, векторные) ---------- */
-  const G='#1661F0', L='#6CC4FF', D='#2b2b2b', M='#555', F='font-family="Fira Sans Condensed, Roboto Condensed, Arial Narrow, sans-serif"';
+  const G='#2867B2', L='#8DB9E8', D='#2b2b2b', M='#555', F='font-family="Fira Sans Condensed, Roboto Condensed, Arial Narrow, sans-serif"';
   const frame = inner => `<svg class="art" viewBox="0 0 320 180" role="img" aria-hidden="true"><defs><pattern id="gp" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#1a1a1a"/></pattern></defs><rect width="320" height="180" fill="url(#gp)"/>${inner}</svg>`;
   const ART = {
     furnace: () => frame(`<defs><radialGradient id="fuG" cx="35%" cy="65%" r="60%"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient><linearGradient id="fuH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".45" stop-color="#ff9a1f"/><stop offset="1" stop-color="#b8300a"/></linearGradient><linearGradient id="fuB" x1="0" x2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff5a12"/></linearGradient><filter id="fuF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
