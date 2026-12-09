@@ -191,7 +191,8 @@ header.stuck .burger i{background:#111}
 .cta p{font-size:19px;margin:16px auto 30px;max-width:640px}
 .cta .btn{background:#000;border-color:#000;color:#fff}.cta .btn:hover{background:#1d1d1d}
 footer{background:var(--k);color:#bdbdbd;font-size:16px;border-top:1px solid #1d1d1d}
-footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px}
+footer .wrap{max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px 48px}
+footer .wrap > div{min-width:220px}
 footer h3{color:#fff;font-size:20px;margin-bottom:12px}
 footer a{text-decoration:none}footer a:hover{color:var(--g)}
 footer .logo{color:#fff}
