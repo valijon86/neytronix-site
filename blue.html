@@ -225,6 +225,32 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 @media(max-width:1000px){.chain{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.chain .ln{display:none}}
 @media(max-width:520px){.chain{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.chain .ln::after{animation:none}}
+.pj-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:32px 0 24px}
+.pj-tabs button{display:flex;align-items:center;gap:10px;padding:12px 20px;background:none;border:1px solid #3a4255;color:#b2b9c9;font:700 17px var(--fh);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;transition:background .2s cubic-bezier(.22,1,.36,1),color .2s,border-color .2s}
+.pj-tabs button i{font-style:normal;font-size:13px;padding:2px 8px;background:#2c3141;color:#d8e1f3}
+.pj-tabs button:hover{border-color:var(--g);color:#fff}
+.pj-tabs button.on{background:var(--g);border-color:var(--g);color:#fff}.pj-tabs button.on i{background:rgba(255,255,255,.2)}
+.pj-body{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.9fr);border:1px solid #3a4255;background:#171b27}
+.pj-list{display:flex;flex-direction:column;border-right:1px solid #3a4255}
+.pj-it{position:relative;text-align:left;padding:18px 22px 20px;background:none;border:0;border-bottom:1px solid #2c3141;color:#b2b9c9;cursor:pointer;transition:background .2s cubic-bezier(.22,1,.36,1),color .2s}
+.pj-it:last-child{border-bottom:0}
+.pj-it b{display:block;font:800 19px/1.1 var(--fh);text-transform:uppercase;color:#d8e1f3;transition:color .2s}
+.pj-it span{display:block;margin-top:6px;font-size:14px;line-height:1.45;color:#8a96ad}
+.pj-it:hover{background:#1e222f}.pj-it:hover b{color:#fff}
+.pj-it.on{background:#1e2536}.pj-it.on b{color:#fff}
+.pj-it::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g);transform:scaleY(0);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.pj-it.on::before{transform:scaleY(1)}
+.pj-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--g2);transform-origin:0 50%;transform:scaleX(0);opacity:0}
+.pj-it.on .pj-bar{opacity:.8;animation:pjFill 7s linear forwards}
+.pj-body:hover .pj-it.on .pj-bar{animation-play-state:paused}
+@keyframes pjFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pj-view{display:flex;flex-direction:column;min-width:0}
+.pj-view .art{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#090b13;border-bottom:1px solid #3a4255}
+.pj-txt{padding:26px 32px 30px}.pj-txt h3{font-size:28px;margin-bottom:10px}.pj-txt p{color:#b2b9c9;max-width:680px}
+.pj-view.in .art,.pj-view.in .pj-txt{animation:pjIn .35s cubic-bezier(.22,1,.36,1) both}.pj-view.in .pj-txt{animation-delay:.05s}
+@keyframes pjIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.pj-body{grid-template-columns:1fr}.pj-list{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #3a4255;scroll-snap-type:x mandatory}.pj-it{flex:0 0 72%;border-bottom:0;border-right:1px solid #2c3141;scroll-snap-align:start}.pj-it span{display:none}.pj-it::before{top:auto;height:3px;width:auto;right:0;transform:scaleX(0)}.pj-it.on::before{transform:scaleX(1)}.pj-txt{padding:20px}}
+@media (prefers-reduced-motion:reduce){.pj-it.on .pj-bar{animation:none}.pj-view.in .art,.pj-view.in .pj-txt{animation:none}}
 @media(max-width:860px){.about{grid-template-columns:1fr;gap:24px}.stats{grid-template-columns:1fr}}
 
 /* Появление блоков при прокрутке, как на machinemetrics.com: снизу вверх с лёгким увеличением, 1,1 с, шаг 90 мс */
@@ -336,7 +362,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 <section class="band s3" id="projects"><div class="wrap">
   <div class="eyebrow" data-i="eProj">Практические решения</div>
   <h2 data-i="hProj">Реализованные проекты</h2>
-  <div class="grid" id="projectsList"></div>
+  <div class="pj" id="projectsList"></div>
 </div></section>
 
 <section class="band s1" id="news"><div class="wrap">
@@ -622,14 +648,34 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
       s.email && `${t('mail')}: <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`
     ].filter(Boolean).join('<br>');
   }
+  let pjCat = 'asu', pjIdx = 0;
+  const pjIsDig = p => /поверк|весов|аттестац|складск|tarozi|imtihon|ombor/i.test((p.title || '') + ' ' + (p.description || ''));
   function renderProjects(){
     const list = DATA.neytronixProjects || [];
     $('statProj').textContent = list.length;
-    $('projectsList').innerHTML = list.map((p, i) => {
-      const uz = UZ.projects[String(p.title || '').trim()] || [];
-      return `<div class="cell">${p.image ? `<img class="art" src="${safeUrl(p.image)}" alt="" loading="lazy" style="object-fit:cover">` : artFor(p.title + ' ' + p.description)}<h3>${esc(loc(p, 'title', uz[0]))}</h3><p>${esc(loc(p, 'description', uz[1]))}</p>
-      ${p.url ? `<a class="more" href="${safeUrl(p.url)}" target="_blank" rel="noopener">${t('open')}</a>` : ''}</div>`;
-    }).join('') || `<div class="cell empty">${t('noProj')}</div>`;
+    const box = $('projectsList');
+    if (!list.length) { box.innerHTML = `<div class="cell empty">${t('noProj')}</div>`; return; }
+    const groups = { asu: list.filter(p => !pjIsDig(p)), dig: list.filter(pjIsDig) };
+    if (!groups[pjCat].length) pjCat = groups.asu.length ? 'asu' : 'dig';
+    const items = groups[pjCat]; if (pjIdx >= items.length) pjIdx = 0;
+    const tx = p => { const uz = UZ.projects[String(p.title || '').trim()] || []; return [loc(p, 'title', uz[0]), loc(p, 'description', uz[1])]; };
+    const tabs = lang === 'uz' ? {asu:'TJABT va NOʻA', dig:'Biznesni raqamlashtirish'} : {asu:'АСУ ТП и КИП', dig:'Цифровизация бизнеса'};
+    box.innerHTML = `<div class="pj-tabs" role="tablist">${['asu','dig'].filter(k => groups[k].length).map(k => `<button type="button" role="tab" data-c="${k}" class="${k === pjCat ? 'on' : ''}">${tabs[k]}<i>${groups[k].length}</i></button>`).join('')}</div>
+      <div class="pj-body"><div class="pj-list">${items.map((p, i) => { const [ti, de] = tx(p); return `<button type="button" class="pj-it${i === pjIdx ? ' on' : ''}" data-i="${i}"><b>${esc(ti)}</b><span>${esc(String(de).split(/[:.]/)[0])}</span><em class="pj-bar"></em></button>`; }).join('')}</div>
+      <div class="pj-view" id="pjView"></div></div>`;
+    const show = i => {
+      pjIdx = i; const p = items[i], [ti, de] = tx(p);
+      box.querySelectorAll('.pj-it').forEach((b, k) => { b.classList.toggle('on', k === i); });
+      const v = $('pjView'); v.classList.remove('in'); void v.offsetWidth;
+      v.innerHTML = `${p.image ? `<img class="art" src="${safeUrl(p.image)}" alt="" style="object-fit:cover">` : artFor(p.title + ' ' + p.description)}<div class="pj-txt"><h3>${esc(ti)}</h3><p>${esc(de)}</p>${p.url ? `<a class="more" href="${safeUrl(p.url)}" target="_blank" rel="noopener">${t('open')}</a>` : ''}</div>`;
+      v.classList.add('in');
+    };
+    box.querySelectorAll('.pj-tabs button').forEach(b => b.onclick = () => { pjCat = b.dataset.c; pjIdx = 0; renderProjects(); });
+    box.querySelectorAll('.pj-it').forEach(b => {
+      b.onclick = () => show(+b.dataset.i);
+      b.querySelector('.pj-bar').addEventListener('animationend', () => { if (b.classList.contains('on')) show((+b.dataset.i + 1) % items.length); });
+    });
+    show(pjIdx);
   }
   function renderNews(){
     $('newsList').innerHTML = (DATA.neytronixNews || []).map(n => {
