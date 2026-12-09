@@ -191,9 +191,18 @@ header.stuck .burger i{background:#111}
 .cta p{font-size:19px;margin:16px auto 30px;max-width:640px}
 .cta .btn{background:#000;border-color:#000;color:#fff}.cta .btn:hover{background:#1d1d1d}
 footer{background:var(--k);color:#bdbdbd;font-size:16px;border-top:1px solid #1d1d1d}
-footer .wrap{max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:32px 48px}
-footer .wrap > div{min-width:220px}
-footer h3{color:#fff;font-size:20px;margin-bottom:12px}
+footer{padding-bottom:0!important}
+footer .wrap{max-width:none}
+footer .ft{display:grid;grid-template-columns:minmax(300px,1.5fr) 3fr;gap:48px}
+footer .ft-brand p{margin:18px 0 22px;max-width:340px;color:#9a9a9a}
+footer #contacts{line-height:1.9}
+footer .ft-brand .btn{margin-top:24px}
+footer .ft-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+footer h3{color:#fff;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+footer .ft-cols a{display:block;padding:5px 0;color:#bdbdbd;transition:color .2s cubic-bezier(.22,1,.36,1)}
+footer .ft-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:clamp(48px,6vw,80px);padding:22px 80px 22px 0;border-top:1px solid #1d1d1d;font-size:14px;color:#7a7a7a}
+footer .ft-bot a{color:#9a9a9a}
+@media(max-width:1000px){footer .ft{grid-template-columns:1fr}footer .ft-cols{grid-template-columns:repeat(2,1fr)}}
 footer a{text-decoration:none}footer a:hover{color:var(--g)}
 footer .logo{color:#fff}
 .empty{color:#9e9e9e}
@@ -290,11 +299,10 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   <a class="btn" id="ctaBtn" data-i="discussArrow" href="https://t.me/Abdulaziz_M21">Обсудить проект →</a>
 </div></section>
 
-<footer class="band"><div class="wrap">
-  <div><a class="logo" href="#top"><i></i><span>NEYTRO<b>NIX</b></span></a><p data-i="fTag">Автоматизация, КИП, SCADA и приложения.</p></div>
-  <div id="contacts-f"><h3 data-i="fContacts">Контакты</h3><div id="contacts"></div></div>
-  <div><h3 data-i="fSections">Разделы</h3><a data-i="nServices" href="#services">Услуги</a><br><a data-i="nProjects" href="#projects">Проекты</a><br><a data-i="nLib" href="library.html">Библиотека</a><br><a data-i="nStore" href="store.html">Магазин</a><br><a data-i="nLogin" href="login.html">Войти</a></div>
-</div></footer>
+<footer class="band"><div class="wrap ft">
+  <div class="ft-brand"><a class="logo" href="#top"><i></i><span>NEYTRO<b>NIX</b></span></a><p data-i="fTag">Автоматизация, КИП, SCADA и приложения.</p><div id="contacts"></div><a class="btn pri" id="ftBtn" href="#" target="_blank" rel="noopener" data-i="fWrite">Написать в Telegram</a></div>
+  <div class="ft-cols" id="ftCols"></div>
+</div><div class="wrap ft-bot"><span>© <span id="ftYear">2026</span> NEYTRONIX. <span data-i="fRights">Все права защищены.</span></span><span><a data-i="nLib" href="library.html">Библиотека</a> · <a data-i="nStore" href="store.html">Магазин</a> · <a data-i="nLogin" href="login.html">Войти</a></span></div></footer>
 
 <button class="to-top" id="toTop" type="button" aria-label="Наверх" data-i-al="toTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>
@@ -332,7 +340,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
     eServ:'Nima bilan shugʻullanamiz', hServ:'Datchikdan <span class="gr">veb-panelgacha</span>',
     eProj:'Amaliy yechimlar', hProj:'Loyihalarimiz <span class="gr">ishda</span>',
     eNews:'Yangilanishlar', ePart:'Hamkorlik', hPart:'Hamkorlarimiz', hCta:'Vazifangiz bormi?',
-    fTag:'Avtomatlashtirish, NOʻA, SCADA va ilovalar.', fContacts:'Kontaktlar', fSections:'Boʻlimlar'
+    fTag:'Avtomatlashtirish, NOʻA, SCADA va ilovalar.', fContacts:'Kontaktlar', fSections:'Boʻlimlar', fWrite:'Telegramda yozish', fRights:'Barcha huquqlar himoyalangan.'
   };
   const T = {
     ru:{ implemented:'Внедрено у заказчика', open:'Открыть проект →', noProj:'Проекты скоро появятся.', noNews:'Новостей пока нет.', noPart:'Скоро здесь появятся партнёры.',
@@ -445,7 +453,7 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
     }).join('');
     $('offerText').textContent = loc(s, 'offer', UZ.offer);
     const tg = String(s.telegram || '').replace('@', '');
-    if (tg) for (const id of ['tgBtn','ctaBtn','hdrBtn']) $(id).href = 'https://t.me/' + encodeURIComponent(tg);
+    if (tg) for (const id of ['tgBtn','ctaBtn','hdrBtn','ftBtn']) $(id).href = 'https://t.me/' + encodeURIComponent(tg);
     $('contacts').innerHTML = [
       tg && `${t('tg')}: <a href="https://t.me/${esc(encodeURIComponent(tg))}">@${esc(tg)}</a>`,
       s.phone && `${t('phone')}: <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`,
@@ -509,6 +517,9 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   };
   function renderMenu(){
     const M = MENU[lang] || MENU.ru, ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
+    const FH = lang === 'uz' ? ['Yechimlar','Loyihalar','Resurslar','Kompaniya'] : ['Решения','Проекты','Ресурсы','Компания'];
+    $('ftCols').innerHTML = ['sol','proj','res','co'].map((k, i) => `<div><h3>${FH[i]}</h3>${M[k].it.map(([, ti, , u]) => `<a href="${u}"${ext(u)}>${esc(ti)}</a>`).join('')}</div>`).join('');
+    $('ftYear').textContent = new Date().getFullYear();
     document.querySelectorAll('.dd[data-mm]').forEach(dd => {
       const m = M[dd.dataset.mm]; if (!m) return;
       dd.querySelector('.dd-m').innerHTML = `<div class="mm-main"><h4><a href="${m.h[1]}">${esc(m.h[0])} →</a></h4>${m.it.map(([ic, ti, de, u]) => `<a class="mm-it" href="${u}"${ext(u)}><i><svg viewBox="0 0 24 24">${IC[ic]}</svg></i><b>${esc(ti)}</b><span>${esc(de)}</span></a>`).join('')}<a class="mm-bar" href="${m.bar[1]}"${ext(m.bar[1])}>${m.bar[0]} →</a></div><div class="mm-side"><small>${M.side[0]}</small><h5>${esc(M.side[1])}</h5><a class="mm-card" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener"><strong>${M.side[2]}<em>NEYTRO<b>NIX</b></em></strong><span>${esc(M.side[3])} →</span></a></div>`;
@@ -548,10 +559,10 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   }
   function reveal(){
     if (!io) return;
-    document.querySelectorAll('.band .eyebrow, .band h2, .about p, .stat, .grid > .cell, .cta p, .cta .btn, footer .wrap > div, .logos-in').forEach(el => {
+    document.querySelectorAll('.band .eyebrow, .band h2, .about p, .stat, .grid > .cell, .cta p, .cta .btn, footer .ft-brand, footer .ft-cols > div, .logos-in').forEach(el => {
       if (el.dataset.rv) return;
       el.dataset.rv = '1';
-      const sib = [...el.parentElement.children].filter(x => x.matches('.cell, .stat, footer .wrap > div'));
+      const sib = [...el.parentElement.children].filter(x => x.matches('.cell, .stat, footer .ft-brand, footer .ft-cols > div'));
       const i = Math.max(0, sib.indexOf(el));
       el.style.setProperty('--rv-delay', (el.matches('.cell') ? (i % 3) * 90 + Math.floor(i / 3) * 60 : i * 90) + 'ms');
       el.classList.add('rv');
