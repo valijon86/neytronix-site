@@ -251,6 +251,20 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 .art .nx-row{animation:nxRow 6s steps(1) infinite}
 .art .nx-msg{opacity:0;animation:nxMsg 6s cubic-bezier(.22,1,.36,1) infinite}.art .nx-msg.d2{animation-delay:1.5s}
 .art .nx-bell{animation:nxBell 6s ease-in-out infinite}
+.art .nx-truck{animation:nxTruck 9s cubic-bezier(.45,0,.55,1) infinite}
+.art .nx-ticket{animation:nxTicket 9s cubic-bezier(.22,1,.36,1) infinite}
+.art .nx-pick{animation:nxPick 4.8s steps(1) infinite}
+.art .nx-prog{transform-box:fill-box;transform-origin:0 50%;animation:nxProg 9s linear infinite}
+.art .nx-ring{animation:nxRing 4.5s cubic-bezier(.22,1,.36,1) infinite}
+.art .nx-box{animation:nxBox 4s ease-in-out infinite}
+.art .nx-beam{animation:nxBeam 1.1s ease-in-out infinite alternate}
+@keyframes nxTruck{0%{transform:translateX(-230px)}14%,82%{transform:translateX(0)}100%{transform:translateX(300px)}}
+@keyframes nxTicket{0%,24%{transform:translateY(-34px);opacity:0}34%,74%{transform:none;opacity:1}80%,100%{transform:none;opacity:0}}
+@keyframes nxPick{0%{transform:translateY(0)}25%{transform:translateY(18px)}50%{transform:translateY(54px)}75%{transform:translateY(36px)}}
+@keyframes nxProg{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+@keyframes nxRing{0%{stroke-dashoffset:151}60%,85%{stroke-dashoffset:9}100%{stroke-dashoffset:151}}
+@keyframes nxBox{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes nxBeam{from{transform:translateY(-10px)}to{transform:translateY(8px)}}
 @keyframes nxGlow{to{opacity:.78}}@keyframes nxFl{to{transform:scale(.88,1.12)}}
 @keyframes nxSpark{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(6px,-48px);opacity:0}}
 @keyframes nxDash{to{stroke-dashoffset:-8}}@keyframes nxBlink{50%{opacity:.25}}
@@ -362,7 +376,10 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
       {title:'Учёт расхода',description:'Подключение FloBoss 103 к веб-системе с расчётом расхода через диафрагму по методике AGA3.'},
       {title:'Шлюз на ESP32',description:'Компактный шлюз опрашивает приборы по RS-485 и передаёт данные на сервер.'},
       {title:'Мониторинг ОВЕН ТРМ1',description:'Программа мониторинга с круговым индикатором и трендом измеряемого параметра.',url:'https://crmzscada.netlify.app/'},
-      {title:'Учёт поверки приборов КИПиА',description:'Веб-приложение отслеживает сроки поверки и номера паспортов, отправляет напоминания в Telegram.',url:'https://webkipcrmz.netlify.app/'}],
+      {title:'Учёт поверки приборов КИПиА',description:'Веб-приложение отслеживает сроки поверки и номера паспортов, отправляет напоминания в Telegram.',url:'https://webkipcrmz.netlify.app/'},
+      {title:'Весовой учёт',description:'Система для автомобильной весовой промышленного предприятия: вес снимается с индикатора весов, брутто, тара и нетто считаются автоматически, талон печатается, данные уходят в центральную базу. Работает и при обрыве связи.'},
+      {title:'Электронная аттестация персонала',description:'Веб-система проверки знаний: случайные вопросы, таймер, автоматическая оценка, график сдачи и отчёты в Excel. Интерфейс на русском и узбекском, бумажные билеты и ручная проверка больше не нужны.'},
+      {title:'Складской учёт',description:'Программа для розничной торговли вместо Excel: остатки на любую дату, приход и отгрузки по магазинам и маркетплейсу, сканер штрихкодов, запрет ухода в минус, история каждой операции.'}],
     neytronixNews:[{date:'02.12.2026',title:'Скоро новый год',description:'Ожидайте большего!!!',image:''}],
     neytronixPartners:[{name:'Hypex Systems',description:'Системы и автоматизация',url:'https://www.hypex.site'}]
   };
@@ -417,7 +434,10 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
       'Учёт расхода':['Sarfni hisobga olish','FloBoss 103 ni veb-tizimga ulash va AGA3 metodikasi boʻyicha diafragma orqali sarfni hisoblash.'],
       'Шлюз на ESP32':['ESP32 shlyuzi','Ixcham shlyuz asboblarni RS-485 orqali soʻraydi va maʼlumotlarni serverga uzatadi.'],
       'Мониторинг ОВЕН ТРМ1':['OVEN TRM1 monitoringi','Doiraviy indikator va oʻlchanayotgan parametr trendiga ega monitoring dasturi.'],
-      'Учёт поверки приборов КИПиА':['NOʻA asboblarini qiyoslash hisobi','Veb-ilova qiyoslash muddatlari va pasport raqamlarini kuzatadi, Telegramga eslatmalar yuboradi.']
+      'Учёт поверки приборов КИПиА':['NOʻA asboblarini qiyoslash hisobi','Veb-ilova qiyoslash muddatlari va pasport raqamlarini kuzatadi, Telegramga eslatmalar yuboradi.'],
+      'Весовой учёт':['Tarozi hisobi','Sanoat korxonasi avtomobil tarozisi uchun tizim: vazn tarozi indikatoridan olinadi, brutto, tara va netto avtomatik hisoblanadi, talon chop etiladi, maʼlumotlar markaziy bazaga uzatiladi. Aloqa uzilganda ham ishlaydi.'],
+      'Электронная аттестация персонала':['Xodimlarni elektron attestatsiyadan oʻtkazish','Bilimlarni tekshirish veb-tizimi: tasodifiy savollar, taymer, avtomatik baholash, topshirish jadvali va Excel hisobotlari. Interfeys rus va oʻzbek tillarida, qogʻoz biletlar va qoʻlda tekshirish endi kerak emas.'],
+      'Складской учёт':['Ombor hisobi','Excel oʻrniga chakana savdo uchun dastur: istalgan sanadagi qoldiqlar, doʻkonlar va marketpleys boʻyicha kirim va joʻnatmalar, shtrix-kod skaneri, minusga tushishni taqiqlash, har bir operatsiya tarixi.']
     },
     news:{ 'Скоро новый год':['Tez orada Yangi yil','Koʻproq narsalarni kuting!'] },
     partners:{ 'Системы и автоматизация':'Tizimlar va avtomatlashtirish' }
@@ -495,10 +515,43 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
       <g class="nx-bell" style="transform-origin:262px 34px"><path d="M256 40c0-8 3-11 6-11s6 3 6 11l2 3h-16z" fill="${L}"/><circle cx="262" cy="45" r="1.6" fill="${L}"/></g>
       <g class="nx-msg"><rect x="228" y="56" width="68" height="40" rx="6" fill="#1f2c38"/><rect x="232" y="61" width="5" height="5" rx="1" fill="#e04848"/><text x="241" y="66" fill="#fff" ${F} font-size="8" font-weight="700">PT-305</text><text x="232" y="78" fill="#b9c6d1" ${F} font-size="7.5">11.12.26 · 2 дн.</text><text x="232" y="89" fill="#5fb0ff" ${F} font-size="7.5" font-weight="700">Telegram</text></g>
       <g class="nx-msg d2"><rect x="228" y="102" width="68" height="40" rx="6" fill="#1f2c38"/><rect x="232" y="107" width="5" height="5" rx="1" fill="${G}"/><text x="241" y="112" fill="#fff" ${F} font-size="8" font-weight="700">PI-101 ✓</text><text x="232" y="124" fill="#b9c6d1" ${F} font-size="7.5">→ 12.03.27</text><text x="232" y="135" fill="#5fb0ff" ${F} font-size="7.5" font-weight="700">Telegram</text></g>`),
+    scale: () => frame(`<defs><linearGradient id="scP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5468"/><stop offset="1" stop-color="#232a38"/></linearGradient></defs>
+      <rect x="0" y="148" width="320" height="32" fill="#141925"/><rect x="40" y="140" width="190" height="10" fill="url(#scP)" stroke="#5a6680"/>
+      ${[56,104,152,200].map(x=>`<rect x="${x}" y="150" width="14" height="8" fill="#3a4255"/>`).join('')}
+      <g class="nx-truck"><rect x="60" y="74" width="112" height="56" fill="#2a3346" stroke="#4d5a75"/><path d="M60 92h112M60 110h112" stroke="#3a4560"/><rect x="176" y="86" width="40" height="44" rx="3" fill="#2f5d9c"/><rect x="186" y="92" width="24" height="16" fill="#9fc4ee" opacity=".8"/><rect x="172" y="122" width="48" height="8" fill="#1d2433"/>${[84,112,198].map(x=>`<circle cx="${x}" cy="134" r="8" fill="#0e121b" stroke="#6b7890" stroke-width="2"/>`).join('')}</g>
+      <path d="M232 110 V140" stroke="#5a6680" stroke-width="2"/>
+      <rect x="218" y="14" width="92" height="58" fill="#07101e" stroke="${G}"/><text x="226" y="28" fill="#8a96ad" ${F} font-size="8.5" font-weight="700">${lang==='uz'?'VAZN, kg':'ВЕС, кг'}</text>
+      <text x="226" y="54" fill="${L}" ${F} font-size="22" font-weight="800" data-live="24610,24890,0">24750</text><circle cx="300" cy="24" r="3" fill="#2fb344" class="nx-led"/>
+      <rect x="250" y="78" width="54" height="22" rx="2" fill="#2a3346" stroke="#4d5a75"/><g class="nx-ticket"><rect x="257" y="96" width="40" height="40" fill="#e9eef7"/>${[104,111,118].map(y=>`<path d="M262 ${y}h30" stroke="#8a96ad" stroke-width="2"/>`).join('')}<path d="M262 127h18" stroke="${G}" stroke-width="3"/></g>
+      <text x="40" y="30" fill="#8a96ad" ${F} font-size="9" font-weight="700">${lang==='uz'?'BRUTTO · TARA · NETTO':'БРУТТО · ТАРА · НЕТТО'}</text>`),
+    exam: () => frame(`<rect x="20" y="14" width="196" height="138" rx="4" fill="#0c101a" stroke="#2c3141"/><rect x="20" y="14" width="196" height="18" rx="4" fill="#161a26"/>
+      <text x="30" y="27" fill="#8a96ad" ${F} font-size="9" font-weight="700">${lang==='uz'?'SAVOL':'ВОПРОС'} 7 / 20</text><text x="206" y="27" fill="${L}" ${F} font-size="10" font-weight="800" text-anchor="end" data-timer="1421">23:41</text>
+      <rect x="30" y="40" width="176" height="8" fill="#2c3141"/><rect x="30" y="52" width="120" height="8" fill="#2c3141"/>
+      <rect class="nx-pick" x="30" y="70" width="176" height="16" fill="${G}" opacity=".22"/>
+      ${[0,1,2,3].map(i=>`<circle cx="40" cy="${78+i*18}" r="4.5" fill="none" stroke="#6b7890" stroke-width="1.5"/><rect x="52" y="${75+i*18}" width="${[110,84,128,96][i]}" height="6" fill="#3a4255"/>`).join('')}
+      <rect x="30" y="140" width="176" height="4" fill="#232a38"/><rect class="nx-prog" x="30" y="140" width="176" height="4" fill="${G}"/>
+      <rect x="230" y="14" width="76" height="138" rx="4" fill="#161a26" stroke="#2c3141"/>
+      <circle cx="268" cy="62" r="24" fill="none" stroke="#2c3141" stroke-width="6"/><circle class="nx-ring" cx="268" cy="62" r="24" fill="none" stroke="${L}" stroke-width="6" stroke-dasharray="151" stroke-dashoffset="151" transform="rotate(-90 268 62)" stroke-linecap="round"/>
+      <text x="268" y="69" fill="#fff" ${F} font-size="20" font-weight="800" text-anchor="middle">5</text>
+      <text x="268" y="104" fill="#8a96ad" ${F} font-size="8.5" font-weight="700" text-anchor="middle">94%</text>
+      ${[0,1,2].map(i=>`<rect x="240" y="${116+i*10}" width="${[50,38,44][i]}" height="5" fill="#2c3141"/>`).join('')}
+      <text x="20" y="170" fill="#6b7890" ${F} font-size="8.5" font-weight="700">RU · UZ</text>`),
+    store: () => frame(`<g stroke="#4d5a75" stroke-width="2"><path d="M20 20V160M150 20V160"/>${[52,96,140].map(y=>`<path d="M20 ${y}H150"/>`).join('')}</g>
+      ${[[28,30,'#2f5d9c'],[56,34,'#3a4560'],[88,30,'#2f5d9c'],[116,36,'#3a4560'],[30,74,'#3a4560'],[60,72,'#2f5d9c'],[96,76,'#3a4560'],[124,74,'#2f5d9c'],[28,118,'#2f5d9c'],[62,120,'#3a4560']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="24" height="${52-(y%44)%20}" fill="${c}" stroke="#1d2433"/>`).join('')}
+      <g class="nx-box"><rect x="96" y="112" width="26" height="26" fill="#c7a36a" stroke="#8a6d3d"/>${[0,1,2,3,4,5,6].map(i=>`<rect x="${100+i*3}" y="118" width="${i%3?1:2}" height="10" fill="#2a2116"/>`).join('')}</g>
+      <rect class="nx-beam" x="92" y="126" width="34" height="1.6" fill="#ff4d4d"/>
+      <rect x="170" y="14" width="138" height="152" fill="#0c101a" stroke="#2c3141"/><rect x="170" y="14" width="138" height="18" fill="#161a26"/>
+      <text x="178" y="27" fill="#8a96ad" ${F} font-size="8.5" font-weight="700">${lang==='uz'?'QOLDIQ':'ОСТАТОК'}</text>
+      ${[['A-102','1240,1290,0'],['B-217','86,96,0'],['C-034','412,440,0'],['D-551','57,63,0'],['E-118','230,248,0']].map(([k,r],i)=>`<text x="178" y="${50+i*24}" fill="#d8e1f3" ${F} font-size="10.5" font-weight="700">${k}</text><text x="298" y="${50+i*24}" fill="${L}" ${F} font-size="11" font-weight="800" text-anchor="end" data-live="${r}">${r.split(',')[0]}</text><path d="M178 ${57+i*24}H300" stroke="#1d2433"/>`).join('')}
+      <rect class="nx-row" x="171" y="38" width="136" height="20" fill="${G}" opacity=".15"/>`),
     news: () => frame(`<path d="M0 140 L60 110 L110 124 L170 70 L230 90 L320 40" fill="none" stroke="${G}" stroke-width="3"/><circle cx="170" cy="70" r="6" fill="${L}"/><text x="24" y="44" fill="#fff" ${F} font-weight="800" font-size="28">NEYTRONIX</text><text x="24" y="66" fill="${G}" ${F} font-weight="700" font-size="14">${t('aNews')}</text>`),
     generic: () => frame(`<rect x="60" y="40" width="200" height="100" fill="${D}" stroke="${M}"/><path d="M80 120 L120 90 L150 104 L190 70 L240 86" fill="none" stroke="${L}" stroke-width="3"/>`)
   };
   // живые цифры на иллюстрациях проектов
+  setInterval(() => document.querySelectorAll('.art [data-timer]').forEach(el => {
+    let v = +el.dataset.timer - 1; if (v < 60) v = 1800; el.dataset.timer = v;
+    el.textContent = String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
+  }), 1000);
   setInterval(() => document.querySelectorAll('.art [data-live]').forEach(el => {
     const [a, b, d] = el.dataset.live.split(',').map(Number);
     let v = el.dataset.v ? +el.dataset.v : (a + b) / 2;
@@ -507,6 +560,9 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   }), 1100);
   function artFor(x){
     x = String(x || '').toLowerCase();
+    if (/весов|tarozi/.test(x)) return ART.scale();
+    if (/аттестац|imtihon/.test(x)) return ART.exam();
+    if (/складск|ombor/.test(x)) return ART.store();
     if (/температур|металл|пирометр|печ/.test(x)) return ART.furnace();
     if (/scada|скада|панел/.test(x)) return ART.scada();
     if (/расход|floboss|aga/.test(x)) return ART.flow();
