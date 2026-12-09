@@ -223,6 +223,34 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
 @keyframes heroIn{from{opacity:0;transform:translateY(34px) scale(.972)}}
 .eyebrow.rv.in::after{width:56px}
 .eyebrow::after{content:'';display:block;height:3px;width:0;background:var(--g);margin-top:10px;transition:width .9s var(--rv-ease) .3s}
+/* живые иллюстрации проектов */
+.art .nx-glow{animation:nxGlow 1.6s ease-in-out infinite alternate}
+.art .nx-fl{transform-box:fill-box;transform-origin:50% 100%;animation:nxFl .7s ease-in-out infinite alternate}.art .d2{animation-delay:-.3s}.art .d3{animation-delay:-.5s}
+.art .nx-spark{animation:nxSpark 2.7s ease-out infinite}
+.art .nx-laser{animation:nxDash .6s linear infinite}.art .nx-sig{animation:nxDash 1s linear infinite}
+.art .nx-pulse,.art .nx-led{animation:nxBlink 1.4s ease-in-out infinite}
+.art .nx-scroll{animation:nxScroll 6s linear infinite}.art .nx-scroll2{animation:nxScroll2 5s linear infinite}
+.art .nx-scan{animation:nxScan 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
+.art .nx-bar{transform-box:fill-box;transform-origin:50% 100%;animation:nxBar 2.2s ease-in-out infinite alternate}
+.art .nx-pt{animation:nxFlow 3.6s linear infinite}
+.art .nx-wifi{animation:nxWifi 1.8s ease-in-out infinite}.art .nx-up{animation:nxUp 1.6s ease-in-out infinite}
+.art .nx-needle{transform-box:view-box;transform-origin:106px 86px;animation:nxNeedle 3.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+.art .nx-row{animation:nxRow 6s steps(1) infinite}
+.art .nx-msg{opacity:0;animation:nxMsg 6s cubic-bezier(.22,1,.36,1) infinite}.art .nx-msg.d2{animation-delay:1.5s}
+.art .nx-bell{animation:nxBell 6s ease-in-out infinite}
+@keyframes nxGlow{to{opacity:.78}}@keyframes nxFl{to{transform:scale(.88,1.12)}}
+@keyframes nxSpark{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(6px,-48px);opacity:0}}
+@keyframes nxDash{to{stroke-dashoffset:-8}}@keyframes nxBlink{50%{opacity:.25}}
+@keyframes nxScroll{to{transform:translateX(-176px)}}@keyframes nxScroll2{to{transform:translateX(-108px)}}
+@keyframes nxScan{from{transform:translateX(0)}to{transform:translateX(174px)}}
+@keyframes nxBar{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+@keyframes nxFlow{from{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translateX(320px);opacity:0}}
+@keyframes nxWifi{0%,100%{opacity:.15}40%{opacity:1}}@keyframes nxUp{50%{transform:translateY(-4px)}}
+@keyframes nxNeedle{0%{transform:rotate(-95deg)}35%{transform:rotate(-20deg)}70%{transform:rotate(10deg)}100%{transform:rotate(-5deg)}}
+@keyframes nxRow{0%{transform:translateY(0)}20%{transform:translateY(25px)}40%{transform:translateY(50px)}60%{transform:translateY(75px)}80%{transform:translateY(100px)}}
+@keyframes nxMsg{0%{opacity:0;transform:translateY(10px)}8%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:none}}
+@keyframes nxBell{0%,4%,100%{transform:rotate(0)}1%{transform:rotate(14deg)}2%{transform:rotate(-12deg)}3%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.art *{animation:none!important}.art .nx-msg{opacity:1}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero-in>*{animation:none}.eyebrow::after{width:56px;transition:none}}
 </style>
 </head>
@@ -387,18 +415,80 @@ html[lang=uz] svg text{font-family:Barlow,sans-serif}
   const loc = (obj, field, builtIn) => lang === 'uz' ? (obj?.[field + '_uz'] || builtIn || obj?.[field] || '') : (obj?.[field] || '');
 
   /* ---------- Тематические иллюстрации к проектам (свои, векторные) ---------- */
-  const G='#16a500', L='#9aee6f', D='#2b2b2b', M='#555', F='font-family="Roboto Condensed, Arial Narrow, sans-serif"';
+  const G='#16a500', L='#9aee6f', D='#2b2b2b', M='#555', F='font-family="Fira Sans Condensed, Roboto Condensed, Arial Narrow, sans-serif"';
   const frame = inner => `<svg class="art" viewBox="0 0 320 180" role="img" aria-hidden="true"><defs><pattern id="gp" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#1a1a1a"/></pattern></defs><rect width="320" height="180" fill="url(#gp)"/>${inner}</svg>`;
   const ART = {
-    furnace: () => frame(`<rect x="40" y="50" width="120" height="100" fill="${D}" stroke="${M}"/><rect x="60" y="80" width="80" height="50" fill="#3a1500"/><rect x="66" y="86" width="68" height="38" fill="#ff7a1a" opacity=".85"/><path d="M80 124c0-14 10-14 10-28 6 10 10 14 10 28M104 124c0-10 8-12 8-22 5 8 8 12 8 22" fill="#ffd34d"/><rect x="200" y="62" width="70" height="40" fill="${D}" stroke="${G}"/><text x="235" y="89" fill="${L}" ${F} font-weight="800" font-size="20" text-anchor="middle">1250°</text><path d="M200 82 L140 104" stroke="#ff4d4d" stroke-dasharray="4 4" stroke-width="2"/><rect x="215" y="102" width="40" height="40" fill="${M}"/><text x="235" y="160" fill="#bdbdbd" ${F} font-weight="700" font-size="12" text-anchor="middle">${t('aPyro')}</text>`),
-    scada: () => frame(`<rect x="40" y="26" width="240" height="128" fill="#0f0f0f" stroke="${M}"/><rect x="40" y="26" width="240" height="16" fill="${G}"/><polyline points="54,120 80,100 104,108 130,76 156,88 182,60 208,70 234,52 266,64" fill="none" stroke="${L}" stroke-width="2.5"/><path d="M54 70H266" stroke="#ff4d4d" stroke-dasharray="5 5"/><g fill="${D}"><rect x="54" y="130" width="50" height="14"/><rect x="112" y="130" width="50" height="14"/><rect x="170" y="130" width="50" height="14"/></g><circle cx="60" cy="34" r="3" fill="#fff"/>`),
-    flow: () => frame(`<rect x="20" y="78" width="280" height="28" fill="${D}" stroke="${M}"/><rect x="150" y="66" width="10" height="52" fill="${G}"/><path d="M40 92h30m-8-6 8 6-8 6M220 92h30m-8-6 8 6-8 6" stroke="${L}" stroke-width="2.5" fill="none"/><rect x="118" y="20" width="74" height="40" fill="${D}" stroke="${G}"/><text x="155" y="45" fill="${L}" ${F} font-weight="800" font-size="15" text-anchor="middle">${t('aFlow')}</text><path d="M155 60v6" stroke="${M}" stroke-width="3"/><text x="160" y="150" fill="#bdbdbd" ${F} font-weight="700" font-size="12" text-anchor="middle">${t('aOrif')}</text>`),
-    esp: () => frame(`<rect x="90" y="40" width="140" height="100" fill="#123d12" stroke="${G}"/><rect x="130" y="62" width="60" height="50" fill="#1b1b1b" stroke="#888"/><text x="160" y="92" fill="#ddd" ${F} font-weight="700" font-size="14" text-anchor="middle">ESP32</text>${Array.from({length:9},(_,i)=>`<rect x="${98+i*15}" y="34" width="6" height="8" fill="#d4af37"/><rect x="${98+i*15}" y="138" width="6" height="8" fill="#d4af37"/>`).join('')}<path d="M230 90h40m0 0v-30m0 30v30" stroke="${L}" stroke-width="2" fill="none"/><text x="276" y="56" fill="#bdbdbd" ${F} font-size="11">A</text><text x="276" y="128" fill="#bdbdbd" ${F} font-size="11">B</text><text x="250" y="160" fill="#bdbdbd" ${F} font-weight="700" font-size="12" text-anchor="middle">RS-485</text><path d="M60 50a30 30 0 0 1 0 40M50 40a44 44 0 0 1 0 60" stroke="${G}" stroke-width="2.5" fill="none"/>`),
-    gauge: () => frame(`<circle cx="160" cy="96" r="62" fill="${D}" stroke="${M}" stroke-width="2"/><path d="M110 120 A56 56 0 1 1 210 120" fill="none" stroke="#3a3a3a" stroke-width="10"/><path d="M110 120 A56 56 0 0 1 196 58" fill="none" stroke="${G}" stroke-width="10"/><path d="M160 96 L194 64" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="160" cy="96" r="6" fill="#fff"/><text x="160" y="140" fill="${L}" ${F} font-weight="800" font-size="22" text-anchor="middle">74,7 °C</text><text x="160" y="22" fill="#bdbdbd" ${F} font-weight="700" font-size="12" text-anchor="middle">${t('aOwen')}</text>`),
-    kip: () => frame(`<rect x="70" y="24" width="120" height="140" fill="${D}" stroke="${M}"/><rect x="104" y="16" width="52" height="16" fill="${M}"/>${[0,1,2,3].map(i=>`<rect x="84" y="${48+i*26}" width="14" height="14" fill="none" stroke="${G}" stroke-width="2"/>${i<3?`<path d="M87 ${55+i*26}l3 4 6-8" stroke="${L}" stroke-width="2" fill="none"/>`:''}<rect x="106" y="${52+i*26}" width="70" height="6" fill="#444"/>`).join('')}<rect x="206" y="60" width="64" height="64" fill="${D}" stroke="${G}"/><path d="M206 78h64" stroke="${G}"/><text x="238" y="108" fill="${L}" ${F} font-weight="800" font-size="22" text-anchor="middle">14</text><path d="M230 140l10 8 18-22" stroke="#29a8ff" stroke-width="3" fill="none"/>`),
+    furnace: () => frame(`<defs><radialGradient id="fuG" cx="35%" cy="65%" r="60%"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient><linearGradient id="fuH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".45" stop-color="#ff9a1f"/><stop offset="1" stop-color="#b8300a"/></linearGradient><linearGradient id="fuB" x1="0" x2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff5a12"/></linearGradient><filter id="fuF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <rect width="320" height="180" fill="url(#fuG)"/>
+      <rect x="30" y="36" width="134" height="128" fill="#191919" stroke="#333"/><rect x="30" y="36" width="134" height="10" fill="#242424"/>
+      <rect x="48" y="70" width="98" height="66" fill="url(#fuH)" class="nx-glow"/>
+      <g fill="#fff3c2" opacity=".9"><path class="nx-fl" d="M66 136c0-18 12-18 12-36 8 12 12 18 12 36z"/><path class="nx-fl d2" d="M96 136c0-14 10-16 10-30 7 10 10 15 10 30z"/><path class="nx-fl d3" d="M120 136c0-10 7-12 7-22 5 8 8 12 8 22z"/></g>
+      ${[0,1,2,3,4,5].map(i=>`<circle class="nx-spark" style="animation-delay:${-i*0.45}s" cx="${64+i*14}" cy="70" r="1.6" fill="#ffd25a"/>`).join('')}
+      <rect x="140" y="128" width="78" height="14" fill="url(#fuB)" filter="url(#fuF)" opacity=".8"/><rect x="140" y="128" width="78" height="14" fill="url(#fuB)"/>
+      <rect x="130" y="142" width="110" height="6" fill="#2d2d2d"/>
+      <g transform="rotate(-28 262 84)"><rect x="240" y="76" width="50" height="18" rx="3" fill="#2a2a2a" stroke="#555"/><rect x="232" y="79" width="10" height="12" fill="#444"/></g>
+      <path d="M264 92v52m-14 12 14-12 14 12" stroke="#555" stroke-width="3" fill="none"/>
+      <path class="nx-laser" d="M236 98 L196 131" stroke="#ff4040" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <circle cx="196" cy="131" r="3" fill="#ff4040" class="nx-pulse"/>
+      <rect x="224" y="16" width="84" height="40" fill="#0b0b0b" stroke="${G}"/><text x="232" y="29" fill="#8a8a8a" ${F} font-size="9" font-weight="700">СТАЛЬ-4 · T1</text>
+      <text x="232" y="50" fill="${L}" ${F} font-size="20" font-weight="800"><tspan data-live="1236,1264,0">1250</tspan>°C</text>`),
+    scada: () => frame(`<defs><linearGradient id="scA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G}" stop-opacity=".45"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></linearGradient><clipPath id="scC"><rect x="112" y="40" width="176" height="80"/></clipPath></defs>
+      <rect x="20" y="14" width="280" height="154" rx="4" fill="#0d0f0d" stroke="#2c2c2c"/><rect x="20" y="14" width="280" height="16" rx="4" fill="#181a18"/>
+      <g fill="#444"><circle cx="30" cy="22" r="2.5"/><circle cx="39" cy="22" r="2.5"/><circle cx="48" cy="22" r="2.5" fill="${G}"/></g><text x="60" y="25.5" fill="#8a8a8a" ${F} font-size="9" font-weight="700">SCADA · LIVE</text>
+      ${[['T1','612,648,0'],['T2','402,431,0'],['P','5.8,6.4,2']].map(([k,r],i)=>`<rect x="30" y="${40+i*42}" width="72" height="36" fill="#141714" stroke="#262a26"/><circle class="nx-led" style="animation-delay:${i*0.7}s" cx="94" cy="${47+i*42}" r="2.5" fill="${G}"/><text x="36" y="${51+i*42}" fill="#7d7d7d" ${F} font-size="8.5" font-weight="700">${k}</text><text x="36" y="${70+i*42}" fill="#fff" ${F} font-size="15" font-weight="800" data-live="${r}">${r.split(',')[0]}</text>`).join('')}
+      <g stroke="#1d221d">${[0,1,2,3].map(i=>`<path d="M112 ${40+i*26.6}H288"/>`).join('')}</g>
+      <g clip-path="url(#scC)"><g class="nx-scroll"><path d="M112 104 L134 92 L156 98 L178 76 L200 84 L222 62 L244 70 L266 56 L288 66 L310 58 L332 70 L354 60 L376 74 L398 66 L420 80 L442 70 L464 64 V120 H112Z" fill="url(#scA)"/><path d="M112 104 L134 92 L156 98 L178 76 L200 84 L222 62 L244 70 L266 56 L288 66 L310 58 L332 70 L354 60 L376 74 L398 66 L420 80 L442 70 L464 64" fill="none" stroke="${L}" stroke-width="2"/></g></g>
+      <path d="M112 58H288" stroke="#ff4d4d" stroke-dasharray="5 4" opacity=".8"/>
+      <rect class="nx-scan" x="112" y="40" width="1.5" height="80" fill="#fff" opacity=".5"/>
+      ${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect class="nx-bar" style="animation-delay:${-i*0.37}s" x="${114+i*17.4}" y="128" width="11" height="32" fill="${i%4==3?'#2f6b22':G}"/>`).join('')}`),
+    flow: () => frame(`<defs><linearGradient id="flP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".35" stop-color="#2a2a2a"/><stop offset="1" stop-color="#141414"/></linearGradient><clipPath id="flC"><rect x="10" y="104" width="300" height="26"/></clipPath></defs>
+      <rect x="10" y="100" width="300" height="34" fill="url(#flP)" stroke="#3a3a3a"/>
+      <g clip-path="url(#flC)">${Array.from({length:14},(_,i)=>`<circle class="nx-pt" style="animation-delay:${-i*0.26}s" cx="0" cy="${108+(i*7)%20}" r="${1.4+(i%3)*.5}" fill="${i%2?L:'#5fd0ff'}"/>`).join('')}</g>
+      <rect x="140" y="92" width="8" height="50" fill="#3a3a3a"/><rect x="172" y="92" width="8" height="50" fill="#3a3a3a"/><rect x="157" y="94" width="6" height="46" fill="${G}"/>
+      <path d="M144 100V66h16M176 100V66h-16" stroke="#777" stroke-width="2" fill="none"/>
+      <rect x="132" y="40" width="56" height="28" rx="3" fill="#1e1e1e" stroke="#555"/><text x="160" y="58" fill="${L}" ${F} font-size="11" font-weight="800" text-anchor="middle">ΔP</text>
+      <path class="nx-sig" d="M188 54 H212 V40" stroke="${G}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>
+      <rect x="206" y="10" width="102" height="62" fill="#0b0b0b" stroke="${G}"/><text x="214" y="23" fill="#8a8a8a" ${F} font-size="8.5" font-weight="700">FLOBOSS 103 · AGA3</text>
+      <text x="214" y="46" fill="#fff" ${F} font-size="20" font-weight="800" data-live="398,426,1">412.6</text><text x="214" y="60" fill="${L}" ${F} font-size="9" font-weight="700">Q, м³/ч</text>
+      <text x="22" y="92" fill="#6d6d6d" ${F} font-size="9" font-weight="700">DN150 · ГАЗ</text>`),
+    esp: () => frame(`<defs><linearGradient id="esB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14401a"/><stop offset="1" stop-color="#0a2410"/></linearGradient></defs>
+      ${[0,1,2].map(i=>`<rect x="12" y="${26+i*48}" width="62" height="34" fill="#151515" stroke="#3d3d3d"/><text x="18" y="${37+i*48}" fill="#7d7d7d" ${F} font-size="7.5" font-weight="700">ID ${i+1} · RS-485</text><text x="18" y="${54+i*48}" fill="${L}" ${F} font-size="13" font-weight="800" data-live="${['21,26,1','4.1,4.9,2','56,71,0'][i]}">0</text><path id="esW${i}" d="M74 ${43+i*48} H96 V104 H128" stroke="#3a6b30" stroke-width="1.6" fill="none"/><circle r="2.6" fill="${L}"><animateMotion dur="1.8s" begin="${i*0.6}s" repeatCount="indefinite" path="M74 ${43+i*48} H96 V104 H128"/></circle>`).join('')}
+      <rect x="128" y="62" width="124" height="88" rx="3" fill="url(#esB)" stroke="${G}"/>
+      ${Array.from({length:10},(_,i)=>`<rect x="${136+i*11}" y="57" width="5" height="7" fill="#c9a43a"/><rect x="${136+i*11}" y="148" width="5" height="7" fill="#c9a43a"/>`).join('')}
+      <rect x="156" y="78" width="70" height="52" rx="2" fill="#bcbcbc"/><rect x="160" y="82" width="62" height="44" fill="#9d9d9d"/><text x="191" y="108" fill="#2a2a2a" ${F} font-size="12" font-weight="800" text-anchor="middle">ESP32</text>
+      <path d="M232 76h10v6h-6v6h6v6h-6v6h6" stroke="#c9a43a" stroke-width="1.6" fill="none"/><circle cx="240" cy="138" r="3" fill="${L}" class="nx-led"/>
+      ${[0,1,2].map(i=>`<path class="nx-wifi" style="animation-delay:${i*0.25}s" d="M${191-12-i*9} ${52-i*7} a${14+i*9} ${14+i*9} 0 0 1 ${2*(12+i*9)} 0" stroke="${L}" stroke-width="2" fill="none"/>`).join('')}
+      <path d="M262 46c-12 0-16-16-2-18 2-12 22-14 26-2 12-2 16 16 4 20z" fill="#1e1e1e" stroke="${G}" stroke-width="1.6"/><path class="nx-up" d="M276 40V24m-6 6 6-6 6 6" stroke="${L}" stroke-width="2" fill="none"/>
+      <path class="nx-sig" d="M222 50 Q240 30 262 38" stroke="${G}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>`),
+    gauge: () => frame(`<defs><clipPath id="gaC"><rect x="206" y="44" width="96" height="92"/></clipPath><linearGradient id="gaA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G}" stop-opacity=".4"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></linearGradient></defs>
+      <rect x="22" y="12" width="168" height="158" rx="6" fill="#161616" stroke="#3a3a3a"/><rect x="28" y="18" width="156" height="146" rx="4" fill="#0e0e0e"/>
+      <text x="38" y="34" fill="#8a8a8a" ${F} font-size="9" font-weight="700">ОВЕН ТРМ1</text>
+      <path d="M68 118 A50 50 0 1 1 144 118" fill="none" stroke="#262626" stroke-width="10"/>
+      <path d="M68 118 A50 50 0 0 1 82 54" fill="none" stroke="${G}" stroke-width="10"/><path d="M82 54 A50 50 0 0 1 132 54" fill="none" stroke="#e0b400" stroke-width="10"/><path d="M132 54 A50 50 0 0 1 144 118" fill="none" stroke="#e04848" stroke-width="10"/>
+      ${Array.from({length:11},(_,i)=>{const a=(-225+i*27)*Math.PI/180;return `<path d="M${106+Math.cos(a)*36} ${86+Math.sin(a)*36}L${106+Math.cos(a)*41} ${86+Math.sin(a)*41}" stroke="#777" stroke-width="1.5"/>`}).join('')}
+      <g class="nx-needle"><path d="M106 86 L106 44" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><circle cx="106" cy="86" r="6" fill="#fff"/><circle cx="106" cy="86" r="2.5" fill="#0e0e0e"/>
+      <rect x="72" y="122" width="68" height="28" fill="#091a07" stroke="#1f3d17"/><text x="106" y="142" fill="${L}" ${F} font-size="17" font-weight="800" text-anchor="middle" data-live="372,398,1">387.5</text>
+      <text x="210" y="34" fill="#8a8a8a" ${F} font-size="9" font-weight="700">ТРЕНД · °C</text>
+      <rect x="206" y="44" width="96" height="92" fill="#0e0e0e" stroke="#262626"/>
+      <g clip-path="url(#gaC)"><g class="nx-scroll2">${(()=>{const p=[96,86,92,70,78,64,74,60,72,96,86,92,70,78,64,74,60,72,96];const pts=p.map((y,i)=>`${206+i*12},${y+20}`).join(' ');return `<polygon points="206,136 ${pts} ${206+18*12},136" fill="url(#gaA)"/><polyline points="${pts}" fill="none" stroke="${L}" stroke-width="2"/>`})()}</g></g>`),
+    kip: () => frame(`<rect x="14" y="14" width="186" height="152" fill="#121212" stroke="#333"/><rect x="14" y="14" width="186" height="20" fill="#1c1c1c"/>
+      <text x="22" y="28" fill="#8a8a8a" ${F} font-size="8.5" font-weight="700">ПРИБОР</text><text x="104" y="28" fill="#8a8a8a" ${F} font-size="8.5" font-weight="700">ПОВЕРКА</text>
+      <rect class="nx-row" x="15" y="36" width="184" height="24" fill="${G}" opacity=".12"/>
+      ${[['PI-101','12.03.27',G],['TE-204','04.01.27','#e0b400'],['PT-305','11.12.26','#e04848'],['FT-410','22.08.27',G],['LT-512','17.05.27',G]].map(([a,b,c],i)=>`<text x="22" y="${52+i*25}" fill="#ddd" ${F} font-size="11" font-weight="700">${a}</text><text x="104" y="${52+i*25}" fill="#aaa" ${F} font-size="11">${b}</text><circle cx="184" cy="${48+i*25}" r="4" fill="${c}" ${c=='#e04848'?'class="nx-led"':''}/><path d="M22 ${59+i*25}H192" stroke="#1f1f1f"/>`).join('')}
+      <rect x="218" y="10" width="88" height="162" rx="12" fill="#1b1b1b" stroke="#444"/><rect x="224" y="22" width="76" height="140" rx="4" fill="#0c1116"/>
+      <g class="nx-bell" style="transform-origin:262px 34px"><path d="M256 40c0-8 3-11 6-11s6 3 6 11l2 3h-16z" fill="${L}"/><circle cx="262" cy="45" r="1.6" fill="${L}"/></g>
+      <g class="nx-msg"><rect x="228" y="56" width="68" height="40" rx="6" fill="#1f2c38"/><rect x="232" y="61" width="5" height="5" rx="1" fill="#e04848"/><text x="241" y="66" fill="#fff" ${F} font-size="8" font-weight="700">PT-305</text><text x="232" y="78" fill="#b9c6d1" ${F} font-size="7.5">11.12.26 · 2 дн.</text><text x="232" y="89" fill="#5fb0ff" ${F} font-size="7.5" font-weight="700">Telegram</text></g>
+      <g class="nx-msg d2"><rect x="228" y="102" width="68" height="40" rx="6" fill="#1f2c38"/><rect x="232" y="107" width="5" height="5" rx="1" fill="${G}"/><text x="241" y="112" fill="#fff" ${F} font-size="8" font-weight="700">PI-101 ✓</text><text x="232" y="124" fill="#b9c6d1" ${F} font-size="7.5">→ 12.03.27</text><text x="232" y="135" fill="#5fb0ff" ${F} font-size="7.5" font-weight="700">Telegram</text></g>`),
     news: () => frame(`<path d="M0 140 L60 110 L110 124 L170 70 L230 90 L320 40" fill="none" stroke="${G}" stroke-width="3"/><circle cx="170" cy="70" r="6" fill="${L}"/><text x="24" y="44" fill="#fff" ${F} font-weight="800" font-size="28">NEYTRONIX</text><text x="24" y="66" fill="${G}" ${F} font-weight="700" font-size="14">${t('aNews')}</text>`),
     generic: () => frame(`<rect x="60" y="40" width="200" height="100" fill="${D}" stroke="${M}"/><path d="M80 120 L120 90 L150 104 L190 70 L240 86" fill="none" stroke="${L}" stroke-width="3"/>`)
   };
+  // живые цифры на иллюстрациях проектов
+  setInterval(() => document.querySelectorAll('.art [data-live]').forEach(el => {
+    const [a, b, d] = el.dataset.live.split(',').map(Number);
+    let v = el.dataset.v ? +el.dataset.v : (a + b) / 2;
+    v = Math.min(b, Math.max(a, v + (Math.random() - .5) * (b - a) * .18));
+    el.dataset.v = v; el.textContent = v.toFixed(d);
+  }), 1100);
   function artFor(x){
     x = String(x || '').toLowerCase();
     if (/температур|металл|пирометр|печ/.test(x)) return ART.furnace();
