@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEYTRONIX — автоматизация (синяя версия)</title>
+<link rel="preload" as="image" href="video/robot-poster.jpg" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;600;700;800;900&family=Fira+Sans:wght@400;500;600;700&family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: промышленный, жёсткий, уверенный: как у платформ для заводов.
+   IDEA: щит оператора: чёрный фон, зелёный «в работе», крупные заглавные надписи.
+   PICTURE: живая мнемосхема «датчик → шлюз → сервер → панель» с бегущим сигналом.
+   COLOUR and TYPE: чёрный #000, графит #212/#333/#444, зелёный #16a500; RU: Roboto Condensed 800 + Roboto; UZ: Barlow 900 + Barlow (как на machinemetrics.com).
+   LAYOUT: зелёная полоса сверху, чёрный первый экран, лента протоколов, графитовые полосы, зелёный призыв, чёрный подвал. */
+:root{--fh:'Fira Sans Condensed','Arial Narrow',sans-serif;--fb:'Fira Sans','Segoe UI',Arial,sans-serif;--g:#1661F0;--g2:#6CC4FF;--k:#000;--d1:#212121;--d2:#333;--d3:#444;--w:#fff;--mut:#bdbdbd;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--k);color:var(--w);font:17px/1.6 var(--fb);overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:var(--fh);font-weight:800;text-transform:uppercase;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:.005em}
+h1{font-size:clamp(40px,6vw,76px)}h2{font-size:clamp(34px,4.6vw,60px)}h3{font-size:24px;line-height:1.1}
+.gr{color:var(--g)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(56px,7vw,110px) max(5vw,16px)}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+.eyebrow{display:none!important;color:var(--g);font-family:var(--fh);font-weight:700;text-transform:uppercase;font-size:16px;letter-spacing:.04em;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;font-weight:600;text-decoration:none;border:2px solid var(--g);font-size:16px;transition:.15s}
+.btn.pri{background:var(--g);color:#fff}.btn.pri:hover{background:#0F4FD0;border-color:#0F4FD0}
+.btn.out{color:#e6f1ff}.btn.out:hover{background:rgba(22,97,240,.15)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--g2);outline-offset:3px}
+/* полоса и шапка */
+.promo{position:relative;z-index:6;background:var(--g);font:600 14px var(--fh)}
+.promo-in{max-width:calc(1240px + 2*max(5vw,16px));margin:0 auto;padding:9px max(5vw,16px);display:flex;align-items:center;gap:22px}
+.promo-l{display:flex;align-items:center;gap:10px;text-decoration:none}.promo-l svg{width:18px;height:18px;fill:#fff;flex:none}
+.promo .spacer{flex:1}
+.lang{display:flex;align-items:center;gap:4px;flex:none}
+.lang span{opacity:.6}
+.lang button{border:0;background:none;color:#fff;font:600 14px var(--fh);padding:2px 4px;cursor:pointer;opacity:.75}
+.lang button.on{opacity:1;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.lang button:hover{opacity:1}.lang button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.signin{text-decoration:none;font-weight:700;flex:none}
+/* верх страницы: шапка поверх первого экрана */
+.top{position:relative;background:#232323}
+header{position:absolute;top:0;left:0;right:0;z-index:5;color:#fff}
+header .wrap{max-width:calc(1240px + 2*max(5vw,16px));display:flex;align-items:center;gap:14px;padding:18px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--fh);font-weight:800;font-size:26px;letter-spacing:.03em;text-decoration:none;flex:none;color:#fff}
+.logo i{display:none}.logo .lg{width:34px;height:34px;flex:none;display:block}
+.logo b{color:var(--g);font-weight:800}
+nav{display:flex;gap:6px;flex:1;justify-content:center}
+.dd{position:static}
+header .wrap{position:relative}
+.dd-b{display:flex;align-items:center;gap:7px;background:none;border:0;color:#fff;font:700 16px var(--fh);padding:12px 12px;cursor:pointer;white-space:nowrap;transition:background .16s cubic-bezier(.22,1,.36,1),color .16s cubic-bezier(.22,1,.36,1)}
+.dd-b .cv{width:11px;height:7px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.dd-b:hover{color:var(--g2)}
+.dd-b[aria-expanded=true] .cv{transform:rotate(180deg)}
+.dd-m{display:none}
+/* мега-меню: белая шапка, широкая панель, затемнение страницы; все переходы мягкие */
+header{transition:background .2s cubic-bezier(.22,1,.36,1),color .2s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1)}
+header .logo,header .btn{transition:color .2s cubic-bezier(.22,1,.36,1),background .2s cubic-bezier(.22,1,.36,1)}
+header.mm-open{background:#fff;color:#111;box-shadow:0 1px 0 #e6e6e6}
+header.mm-open .logo{color:#111}
+header.mm-open .dd-b{color:#222}
+header.mm-open .dd-b:hover{color:var(--g)}
+header.mm-open .dd-b[aria-expanded=true]{background:#e9f7e6;color:#1d1d1d}
+header.mm-open .btn.out.hb{color:var(--g)}
+.mm-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:4;opacity:0;visibility:hidden;transition:opacity .2s cubic-bezier(.22,1,.36,1),visibility 0s linear .2s}
+.mm-bg.on{opacity:1;visibility:visible;transition:opacity .2s cubic-bezier(.22,1,.36,1),visibility 0s}
+@media(min-width:1181px){
+  .dd-m{display:grid;position:absolute;top:calc(100% + 28px);left:max(5vw,16px);right:max(5vw,16px);background:#fff;color:#111;grid-template-columns:1.75fr 1fr;gap:40px;padding:40px;box-shadow:0 24px 60px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .18s cubic-bezier(.22,1,.36,1),transform .24s cubic-bezier(.22,1,.36,1),visibility 0s linear .24s}
+  .dd-m::before{content:'';position:absolute;left:0;right:0;top:-30px;height:30px}
+  .dd-b[aria-expanded=true]+.dd-m{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1),visibility 0s}
+  .dd-m .mm-it,.dd-m .mm-bar,.dd-m .mm-side{opacity:0;transform:translateY(5px);transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1)}
+  .dd-b[aria-expanded=true]+.dd-m .mm-it,.dd-b[aria-expanded=true]+.dd-m .mm-bar,.dd-b[aria-expanded=true]+.dd-m .mm-side{opacity:1;transform:none}
+  .dd-m .mm-it:nth-child(3){transition-delay:.02s}.dd-m .mm-it:nth-child(4){transition-delay:.04s}.dd-m .mm-it:nth-child(5){transition-delay:.06s}.dd-m .mm-bar{transition-delay:.07s}.dd-m .mm-side{transition-delay:.04s}
+}
+.mm-main h4{margin:0 0 22px;font:800 24px/1.1 var(--fh)}
+.mm-main h4 a{color:var(--g);text-decoration:none}
+.mm-main h4 a:hover{text-decoration:underline}
+.mm-it{display:grid;grid-template-columns:26px 1fr;gap:4px 12px;padding:10px 0;text-decoration:none;color:#111}
+.mm-it i{grid-row:span 2;width:26px;height:26px;display:grid;place-items:center;background:#e2f5de;color:var(--g);transition:background .16s cubic-bezier(.22,1,.36,1),color .16s cubic-bezier(.22,1,.36,1)}
+.mm-it i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mm-it b{font:700 15px var(--fh);text-transform:uppercase;letter-spacing:.02em;transition:color .16s cubic-bezier(.22,1,.36,1)}
+.mm-it span{font-size:14px;color:#555}
+.mm-it:hover b{color:var(--g)}.mm-it:hover i{background:var(--g);color:#fff}
+.mm-bar{display:flex;align-items:center;gap:12px;margin-top:22px;padding:18px 22px;border:3px solid var(--g);background:linear-gradient(90deg,#1d1d1f 18%,#3c3f56 45%,#2c8f3a 78%,var(--g));color:#fff;text-decoration:none;font:800 24px var(--fh)}
+.mm-bar em{color:var(--g2);font-style:normal}
+.mm-side{background:#e3fbe0;border:1px solid var(--g);padding:40px;display:flex;flex-direction:column}
+.mm-side small{color:var(--g);font:800 18px var(--fh);letter-spacing:.04em}
+.mm-side h5{margin:8px 0 28px;font:800 30px/1.05 var(--fh);text-transform:uppercase;color:#111}
+.mm-card{margin-top:auto;position:relative;display:block;min-height:200px;background:#262626 url(video/menu.jpg) right center/60% auto no-repeat;color:#fff;text-decoration:none;padding:26px;overflow:hidden}
+.mm-card::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#262626 38%,rgba(38,38,38,.3) 75%,rgba(38,38,38,0))}
+.mm-card>*{position:relative}
+.mm-card strong{display:block;font:800 22px/1 var(--fh);text-transform:uppercase;max-width:58%}
+.mm-card strong em{display:block;font-size:34px;font-style:normal;margin-top:6px}
+.mm-card strong em b{color:var(--g)}
+.mm-card span{display:inline-block;margin-top:18px;background:var(--g);padding:9px 16px;font:700 13px var(--fb);transition:background .16s cubic-bezier(.22,1,.36,1)}
+.mm-card:hover span{background:#1fc000}
+/* кнопка «Наверх» */
+.to-top{position:fixed;right:max(2vw,16px);bottom:24px;z-index:7;width:52px;height:52px;display:grid;place-items:center;background:var(--g);color:#fff;border:0;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .3s cubic-bezier(.22,1,.36,1),background .2s,visibility 0s linear .3s}
+.to-top.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s cubic-bezier(.22,1,.36,1),transform .3s cubic-bezier(.22,1,.36,1),background .2s,visibility 0s}
+.to-top:hover{background:#1fc000}
+.to-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.to-top:hover svg{transform:translateY(-3px)}
+/* закреплённая шапка: при прокрутке вниз — белая, всегда сверху */
+header.stuck{position:fixed;background:#fff;color:#111;box-shadow:0 6px 24px rgba(0,0,0,.18);animation:hdrIn .32s cubic-bezier(.22,1,.36,1)}
+header.stuck .wrap{padding-top:12px;padding-bottom:12px}
+header.stuck .logo{color:#111}
+header.stuck .dd-b{color:#222}
+header.stuck .dd-b:hover{color:var(--g)}
+header.stuck .btn.out.hb{color:var(--g)}
+header.stuck .burger i{background:#111}
+@keyframes hdrIn{from{transform:translateY(-100%)}}
+.m-only{display:none}
+.hb{min-height:52px;padding:0 24px;font:700 16px var(--fh);text-transform:uppercase;white-space:nowrap;flex:none}
+.btn.out.hb{color:#fff}
+.burger{display:none;flex:none;width:46px;height:46px;border:2px solid var(--g);background:none;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px;margin-left:auto}
+.burger i{display:block;width:20px;height:2px;background:#fff;transition:.2s}
+.burger[aria-expanded=true] i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded=true] i:nth-child(2){opacity:0}
+.burger[aria-expanded=true] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:1180px){
+  .burger{display:flex}.hb{display:none}.m-only{display:block}
+  nav{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;color:#111;flex-direction:column;gap:0;padding:6px max(4vw,16px) 16px;border-top:3px solid var(--g);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+  nav.open{display:flex}
+  .dd-b{color:#111;width:100%;justify-content:space-between;padding:14px 0;font-size:18px;border-bottom:1px solid #eee}
+  .dd-b[aria-expanded=true]+.dd-m{display:block;padding:4px 0 10px}
+  .dd-b:hover{color:#111}
+  .mm-side,.mm-bar,.mm-main h4{display:none}
+  .mm-it{padding:8px 0}
+  nav .m-only{padding:14px 0;font:700 18px var(--fh);text-decoration:none}
+}
+@media(max-width:560px){.promo-l span{font-size:13px}.signin{display:none}}
+/* первый экран */
+.hero{position:relative;min-height:min(760px,92vh);display:flex;align-items:center;background:#000;overflow:hidden}
+.hero-img{position:absolute;top:0;bottom:0;left:1.6%;right:2%}
+.hero-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.05)}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;filter:saturate(.85) contrast(1.05)}
+.hero-img.has-video .hero-video.on{opacity:1}
+.hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.3) 75%,rgba(0,0,0,.2) 100%),linear-gradient(180deg,rgba(0,0,0,.45) 0%,transparent 22%)}
+.hero-in{position:relative;z-index:1;width:100%;max-width:calc(1240px + 2*max(5vw,16px));margin:0 auto;padding:130px max(5vw,16px) 190px}
+.tagline{display:inline-block;border:2px solid var(--g);background:rgba(0,0,0,.6);color:#fff;font:600 16px var(--fh);text-transform:uppercase;letter-spacing:.03em;padding:8px 18px;margin-bottom:34px}
+.hero h1{font-size:clamp(38px,4.6vw,76px);line-height:.93;letter-spacing:-.012em;white-space:nowrap}
+@media(max-width:600px){.hero h1{white-space:normal}}
+.hero p.lead{color:#f0f0f0;font-size:18px;max-width:620px;margin:28px 0 0}
+.hero p.lead b{color:#fff}
+.hero .acts{display:flex;gap:16px;flex-wrap:wrap;margin-top:30px}
+.hero .acts .btn{min-height:54px;padding:0 26px;font:700 17px var(--fh)}
+.down{position:absolute;right:16%;bottom:150px;z-index:1;width:120px}
+.down svg{width:100%;display:block;fill:var(--g)}
+@media (prefers-reduced-motion:no-preference){.down{animation:bob 2.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(8px)}}}
+/* лента под первым экраном */
+.hero{padding-bottom:0}
+.logos{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 0 22px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 45%,rgba(0,0,0,.7))}
+.logos-cap{position:relative;z-index:1;max-width:calc(1240px + 2*max(5vw,16px));margin:0 auto;padding:0 max(5vw,16px) 14px;font:800 16px var(--fh);text-transform:uppercase;letter-spacing:.02em;color:#fff}
+.logos-row{position:relative;z-index:1;overflow:hidden;margin-left:max(calc((100% - 1240px)/2),max(5vw,16px))}
+.logos-track{display:flex;align-items:center;width:max-content;animation:marq 40s linear infinite}
+.logos-row:hover .logos-track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.logos-track{animation:none}}
+.logos-row span{flex:none;color:#fff;white-space:nowrap;margin-right:72px}
+.lg1{font:900 26px var(--fh);font-style:italic;letter-spacing:-.02em}
+.lg2{font:700 18px var(--fb);border:2px solid #fff;border-radius:20px;padding:2px 12px}
+.lg3{font:300 26px var(--fb);letter-spacing:.12em}
+.lg4{font:800 20px var(--fh);background:#fff;color:#232323!important;padding:2px 8px}
+.lg5{font:500 22px Georgia,serif;font-style:italic}
+.lg6{font:700 24px var(--fh);letter-spacing:.2em}
+.logos-notch{position:absolute;right:0;bottom:0;width:36%;height:66px;background:#232323;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);z-index:3}
+@media(max-width:860px){.hero-img{left:0;right:0}.hero-img::after{background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.6))}.hero{margin:0}.down{right:24px;width:70px;bottom:130px}.logos-notch{display:none}.hero-in{padding-top:120px}}
+/* разделы */
+.s1{background:#232323}.s2{background:var(--d3)}.s3{background:var(--d1)}
+.about{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:end}
+.about p{color:#e0e0e0;margin:0;font-size:18px}
+.stats{display:none!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:56px;border-top:1px solid #555;padding-top:36px}
+.stat b{display:block;font-family:var(--fh);font-weight:800;font-size:clamp(48px,6vw,72px);line-height:1;color:var(--g)}
+.stat span{font-family:var(--fh);font-weight:700;text-transform:uppercase;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:2px;margin-top:44px}
+.grid>.cell{outline:2px solid #555}
+.cell{background:var(--d3);padding:34px 30px}
+.s3 .cell{background:var(--d1)}
+.cell svg{width:40px;height:40px;stroke:var(--g);fill:none;stroke-width:2;margin-bottom:18px}
+.cell h3{margin-bottom:12px}.cell p{margin:0;color:#d6d6d6;font-size:16px}
+.cell .n{font-family:var(--fh);font-weight:800;color:var(--g);font-size:18px;margin-bottom:10px}
+.more{display:inline-block;margin-top:18px;color:var(--g);font-family:var(--fh);font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-decoration:none}
+.more:hover{color:var(--g2)}
+.chip{display:inline-block;margin-top:18px;font-family:var(--fh);font-weight:700;text-transform:uppercase;font-size:14px;color:#9e9e9e;letter-spacing:.04em}
+.news img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:16px;background:#2a2a2a}
+.news time{font-family:var(--fh);font-weight:700;color:var(--g);font-size:16px}
+.partner{display:flex;gap:18px;align-items:center;text-decoration:none}
+.partner .ic{width:60px;height:60px;flex:none;display:grid;place-items:center;font-family:var(--fh);font-weight:800;font-size:30px;background:var(--g)}
+.cta{background:var(--g);text-align:center}
+.cta p{font-size:19px;margin:16px auto 30px;max-width:640px}
+.cta .btn{background:#000;border-color:#000;color:#fff}.cta .btn:hover{background:#1d1d1d}
+footer{background:var(--k);color:#bdbdbd;font-size:16px;border-top:1px solid #1d1d1d}
+footer{padding-bottom:0!important}
+footer .wrap{max-width:none}
+footer .ft{display:grid;grid-template-columns:minmax(300px,1.5fr) 3fr;gap:48px}
+footer .ft-brand p{margin:18px 0 22px;max-width:340px;color:#9a9a9a}
+footer #contacts{line-height:1.9}
+footer .ft-brand .btn{margin-top:24px}
+footer .ft-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+footer h3{color:#fff;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+footer .ft-cols a{display:block;padding:5px 0;color:#bdbdbd;transition:color .2s cubic-bezier(.22,1,.36,1)}
+footer .ft-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin-top:clamp(48px,6vw,80px);padding:22px 80px 22px 0;border-top:1px solid #1d1d1d;font-size:14px;color:#7a7a7a}
+footer .ft-bot a{color:#9a9a9a}
+@media(max-width:1000px){footer .ft{grid-template-columns:1fr}footer .ft-cols{grid-template-columns:repeat(2,1fr)}}
+footer a{text-decoration:none}footer a:hover{color:var(--g)}
+footer .logo{color:#fff}
+.empty{color:#9e9e9e}
+/* Узбекская версия: шрифт Barlow, как на machinemetrics.com (в Barlow нет кириллицы, поэтому для RU — близкий к нему Fira Sans Condensed) */
+html[lang=uz]{--fh:Barlow,'Arial Narrow',sans-serif;--fb:Barlow,'Segoe UI',Arial,sans-serif}
+html[lang=uz] h1,html[lang=uz] h2,html[lang=uz] h3,html[lang=uz] .stat b,html[lang=uz] .logo{font-weight:900}
+html[lang=uz] h1{font-size:clamp(36px,5.2vw,68px)}html[lang=uz] h2{font-size:clamp(30px,4.2vw,54px)}
+html[lang=uz] svg text{font-family:Barlow,sans-serif}
+.cell .art{display:block;width:calc(100% + 60px);height:auto;stroke:none;margin:-34px -30px 24px;aspect-ratio:16/9;background:#0b0b0b;border-bottom:2px solid #555}
+.chain{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;margin-top:64px;padding-top:40px;border-top:1px solid #3a3a3a}
+.chain .ln{position:absolute;top:72px;left:32px;right:calc((100% - 96px)/5 - 32px);height:2px;background:#3a3a3a;overflow:hidden}
+.chain .ln::after{content:'';position:absolute;top:0;left:-25%;width:25%;height:100%;background:linear-gradient(90deg,transparent,var(--g2),transparent);animation:chFlow 2.8s linear infinite}
+@keyframes chFlow{to{left:100%}}
+.ch-ic{position:relative;z-index:1;width:64px;height:64px;display:grid;place-items:center;background:#232323;border:2px solid var(--g);transition:background .25s cubic-bezier(.22,1,.36,1)}
+.ch-step:hover .ch-ic{background:var(--g)}
+.ch-ic svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ch-step h3{margin:22px 0 10px;font-size:21px}
+.ch-step p{color:#a8a8a8;font-size:15px;line-height:1.55}
+.ch-step small{display:block;margin-top:12px;color:var(--g2);font:700 13px var(--fh);letter-spacing:.04em}
+@media(max-width:1000px){.chain{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.chain .ln{display:none}}
+@media(max-width:520px){.chain{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.chain .ln::after{animation:none}}
+@media(max-width:860px){.about{grid-template-columns:1fr;gap:24px}.stats{grid-template-columns:1fr}}
+
+/* Появление блоков при прокрутке, как на machinemetrics.com: снизу вверх с лёгким увеличением, 1,1 с, шаг 90 мс */
+:root{--rv-time:1100ms;--rv-ease:cubic-bezier(.22,1,.36,1);--rv-dist:34px}
+.rv{opacity:0;transform:translateY(var(--rv-dist)) scale(.972);transition:opacity var(--rv-time) var(--rv-ease),transform var(--rv-time) var(--rv-ease);transition-delay:var(--rv-delay,0ms);will-change:opacity,transform}
+.rv.in{opacity:1;transform:none}
+.hero-in>*{animation:heroIn 1.1s var(--rv-ease) both}
+.hero-in>:nth-child(2){animation-delay:.12s}.hero-in>:nth-child(3){animation-delay:.24s}.hero-in>:nth-child(4){animation-delay:.36s}
+@keyframes heroIn{from{opacity:0;transform:translateY(34px) scale(.972)}}
+.eyebrow.rv.in::after{width:56px}
+.eyebrow::after{content:'';display:block;height:3px;width:0;background:var(--g);margin-top:10px;transition:width .9s var(--rv-ease) .3s}
+/* живые иллюстрации проектов */
+.art .nx-glow{animation:nxGlow 1.6s ease-in-out infinite alternate}
+.art .nx-fl{transform-box:fill-box;transform-origin:50% 100%;animation:nxFl .7s ease-in-out infinite alternate}.art .d2{animation-delay:-.3s}.art .d3{animation-delay:-.5s}
+.art .nx-spark{animation:nxSpark 2.7s ease-out infinite}
+.art .nx-laser{animation:nxDash .6s linear infinite}.art .nx-sig{animation:nxDash 1s linear infinite}
+.art .nx-pulse,.art .nx-led{animation:nxBlink 1.4s ease-in-out infinite}
+.art .nx-scroll{animation:nxScroll 6s linear infinite}.art .nx-scroll2{animation:nxScroll2 5s linear infinite}
+.art .nx-scan{animation:nxScan 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
+.art .nx-bar{transform-box:fill-box;transform-origin:50% 100%;animation:nxBar 2.2s ease-in-out infinite alternate}
+.art .nx-pt{animation:nxFlow 3.6s linear infinite}
+.art .nx-wifi{animation:nxWifi 1.8s ease-in-out infinite}.art .nx-up{animation:nxUp 1.6s ease-in-out infinite}
+.art .nx-needle{transform-box:view-box;transform-origin:106px 86px;animation:nxNeedle 3.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+.art .nx-row{animation:nxRow 6s steps(1) infinite}
+.art .nx-msg{opacity:0;animation:nxMsg 6s cubic-bezier(.22,1,.36,1) infinite}.art .nx-msg.d2{animation-delay:1.5s}
+.art .nx-bell{animation:nxBell 6s ease-in-out infinite}
+@keyframes nxGlow{to{opacity:.78}}@keyframes nxFl{to{transform:scale(.88,1.12)}}
+@keyframes nxSpark{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(6px,-48px);opacity:0}}
+@keyframes nxDash{to{stroke-dashoffset:-8}}@keyframes nxBlink{50%{opacity:.25}}
+@keyframes nxScroll{to{transform:translateX(-176px)}}@keyframes nxScroll2{to{transform:translateX(-108px)}}
+@keyframes nxScan{from{transform:translateX(0)}to{transform:translateX(174px)}}
+@keyframes nxBar{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+@keyframes nxFlow{from{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translateX(320px);opacity:0}}
+@keyframes nxWifi{0%,100%{opacity:.15}40%{opacity:1}}@keyframes nxUp{50%{transform:translateY(-4px)}}
+@keyframes nxNeedle{0%{transform:rotate(-95deg)}35%{transform:rotate(-20deg)}70%{transform:rotate(10deg)}100%{transform:rotate(-5deg)}}
+@keyframes nxRow{0%{transform:translateY(0)}20%{transform:translateY(25px)}40%{transform:translateY(50px)}60%{transform:translateY(75px)}80%{transform:translateY(100px)}}
+@keyframes nxMsg{0%{opacity:0;transform:translateY(10px)}8%,80%{opacity:1;transform:none}92%,100%{opacity:0;transform:none}}
+@keyframes nxBell{0%,4%,100%{transform:rotate(0)}1%{transform:rotate(14deg)}2%{transform:rotate(-12deg)}3%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.art *{animation:none!important}.art .nx-msg{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero-in>*{animation:none}.eyebrow::after{width:56px;transition:none}}
+</style>
+</head>
+<body>
+<div class="promo"><div class="promo-in">
+  <a class="promo-l" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10H3zm13 2a4 4 0 0 0-2-3.5v7A4 4 0 0 0 16 12zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span data-i="promo">Демонстрация веб-SCADA</span> →</a>
+  <span class="spacer"></span>
+  <div class="lang" role="group" aria-label="Язык / Til"><button type="button" data-lang="ru">RU</button><span aria-hidden="true">|</span><button type="button" data-lang="uz">UZ</button></div>
+  <a class="signin" data-i="nLogin" href="login.html">Войти</a>
+</div></div>
+<div class="top" id="top">
+<header><div class="wrap">
+  <a class="logo" href="#top"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0A1A33"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(0 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(60 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(120 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><g class="lg-nuc"><circle cx="18.4" cy="18.8" r="2.3" fill="#1E6BFF"/><circle cx="21.7" cy="19.1" r="2.3" fill="#5CC8FF"/><circle cx="20" cy="21.8" r="2.3" fill="#2F86FF"/><circle cx="19.8" cy="19.9" r="2.3" fill="#9fe0ff"/></g><g transform="rotate(0 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g><g transform="rotate(60 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="3.1s" begin="-1.2s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g><g transform="rotate(120 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="3.8s" begin="-2.1s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g></svg><span>NEYTRO<b>NIX</b></span></a>
+  <nav id="nav"><div class="dd" data-mm="sol"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mSol">Решения</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="proj"><button type="button" class="dd-b" aria-expanded="false"><span data-i="nProjects">Проекты</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="res"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mRes">Ресурсы</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><div class="dd" data-mm="co"><button type="button" class="dd-b" aria-expanded="false"><span data-i="mCo">Компания</span><svg class="cv" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button><div class="dd-m"></div></div><a class="m-only" data-i="nLogin" href="login.html">Войти</a></nav>
+  <a class="btn hb out" id="hdrBtn" data-i="discussShortU" href="https://t.me/Abdulaziz_M21">Обсудить проект</a>
+  <a class="btn hb pri" data-i="seeU" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener">Смотреть в деле</a>
+  <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Меню"><i></i><i></i><i></i></button>
+</div></header>
+<div class="mm-bg" id="mmBg"></div>
+<section class="hero">
+  <div class="hero-img"><img class="hero-poster" src="video/robot-poster.jpg" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><video class="hero-video" id="heroVideo" muted playsinline preload="auto" aria-hidden="true"></video><video class="hero-video" id="heroVideo2" muted playsinline preload="auto" aria-hidden="true"></video>
+</div>
+  <div class="wrap hero-in">
+    <div class="tagline" data-i="tagline">АСУ ТП · КИП · SCADA</div>
+    <h1 data-i="h1">Автоматизация<br>технологических процессов<br><span class="gr">и&nbsp;диспетчеризация</span></h1>
+    <p class="lead" id="heroLead"></p>
+    <div class="acts"><a class="btn pri" id="tgBtn" data-i="discuss" href="https://t.me/Abdulaziz_M21">Обсудить проект</a><a class="btn out" data-i="see" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener">Смотреть в деле</a></div>
+  </div>
+  <div class="logos">
+    <div class="logos-cap" data-i="logosCap">Протоколы и оборудование, с которыми мы работаем</div>
+    <div class="logos-row" id="strip"></div>
+    <div class="logos-notch" aria-hidden="true"></div>
+  </div>
+</section>
+</div>
+
+<section class="band s1" id="about"><div class="wrap">
+  <div class="about">
+    <div><div class="eyebrow" data-i="eAbout">О NEYTRONIX</div><h2 id="aboutHead">От первичного прибора до диспетчерского пункта</h2></div>
+    <p id="aboutText"></p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>24/7</b><span data-i="st1">Наблюдение за производством</span></div>
+    <div class="stat"><b id="statProj">6</b><span data-i="st2">Реализованных проектов</span></div>
+    <div class="stat"><b id="statServ">6</b><span data-i="st3">Направлений работы</span></div>
+  </div>
+  <div class="chain"><span class="ln" aria-hidden="true"></span><div class="ch-step"><div class="ch-ic"><svg viewBox="0 0 40 40"><path d="M17 6a3 3 0 0 1 6 0v17a7 7 0 1 1-6 0z"/><path d="M20 14v14"/><circle cx="20" cy="29" r="3"/></svg></div><h3 data-i="ch1">Первичные приборы</h3><p data-i="ch1d">Датчики давления, термопары, пирометры, расходомеры.</p><small>4–20 мА · RS-485</small></div><div class="ch-step"><div class="ch-ic"><svg viewBox="0 0 40 40"><rect x="6" y="7" width="28" height="26"/><rect x="11" y="12" width="18" height="8"/><path d="M11 27h4m4 0h4m4 0h2"/></svg></div><h3 data-i="ch2">Вторичные приборы и ПЛК</h3><p data-i="ch2d">ОВЕН ТРМ, регуляторы, контроллеры, вычислители расхода.</p><small>Modbus RTU / ASCII</small></div><div class="ch-step"><div class="ch-ic"><svg viewBox="0 0 40 40"><circle cx="8" cy="20" r="3"/><circle cx="32" cy="10" r="3"/><circle cx="32" cy="30" r="3"/><circle cx="20" cy="20" r="3"/><path d="M11 20h6m5-2 7-6m-7 10 7 6"/></svg></div><h3 data-i="ch3">Каналы связи</h3><p data-i="ch3d">Линии RS-485, Ethernet, шлюзы на ESP32, GSM и Wi‑Fi.</p><small>Modbus TCP · TCP/IP</small></div><div class="ch-step"><div class="ch-ic"><svg viewBox="0 0 40 40"><rect x="7" y="6" width="26" height="8"/><rect x="7" y="16" width="26" height="8"/><rect x="7" y="26" width="26" height="8"/><path d="M12 10h2m-2 10h2m-2 10h2"/></svg></div><h3 data-i="ch4">Сервер и архив</h3><p data-i="ch4d">Опрос приборов, база данных, архив измерений, расчёты.</p><small>SQL · AGA3</small></div><div class="ch-step"><div class="ch-ic"><svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="20"/><path d="M15 34h10m-5-7v7M10 22l6-6 4 3 7-7"/></svg></div><h3 data-i="ch5">Диспетчерский пункт</h3><p data-i="ch5d">Веб-SCADA, тренды, аварийная сигнализация, отчёты, оповещения в Telegram.</p><small>Браузер · Telegram</small></div></div>
+</div></section>
+
+<section class="band s2" id="services"><div class="wrap">
+  <div class="eyebrow" data-i="eServ">Чем мы занимаемся</div>
+  <h2 data-i="hServ">Направления работы</h2>
+  <div class="grid" id="servicesList"></div>
+</div></section>
+
+<section class="band s3" id="projects"><div class="wrap">
+  <div class="eyebrow" data-i="eProj">Практические решения</div>
+  <h2 data-i="hProj">Реализованные проекты</h2>
+  <div class="grid" id="projectsList"></div>
+</div></section>
+
+<section class="band s1" id="news"><div class="wrap">
+  <div class="eyebrow" data-i="eNews">Обновления</div><h2 data-i="nNews">Новости</h2>
+  <div class="grid news" id="newsList"></div>
+</div></section>
+
+<section class="band s2" id="partners"><div class="wrap">
+  <div class="eyebrow" data-i="ePart">Сотрудничество</div><h2 data-i="hPart">Партнёры</h2>
+  <div class="grid" id="partnersList"></div>
+</div></section>
+
+<section class="band cta" id="offers"><div class="wrap">
+  <h2 data-i="hCta">Обсудить задачу</h2>
+  <p id="offerText">Направьте описание объекта и перечень приборов. Подготовим техническое решение и коммерческое предложение.</p>
+  <a class="btn" id="ctaBtn" data-i="discussArrow" href="https://t.me/Abdulaziz_M21">Написать в Telegram →</a>
+</div></section>
+
+<footer class="band"><div class="wrap ft">
+  <div class="ft-brand"><a class="logo" href="#top"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0A1A33"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(0 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(60 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(120 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><g class="lg-nuc"><circle cx="18.4" cy="18.8" r="2.3" fill="#1E6BFF"/><circle cx="21.7" cy="19.1" r="2.3" fill="#5CC8FF"/><circle cx="20" cy="21.8" r="2.3" fill="#2F86FF"/><circle cx="19.8" cy="19.9" r="2.3" fill="#9fe0ff"/></g><g transform="rotate(0 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g><g transform="rotate(60 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="3.1s" begin="-1.2s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g><g transform="rotate(120 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="3.8s" begin="-2.1s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g></svg><span>NEYTRO<b>NIX</b></span></a><p data-i="fTag">Автоматизация технологических процессов, КИП и SCADA.</p><div id="contacts"></div><a class="btn pri" id="ftBtn" href="#" target="_blank" rel="noopener" data-i="fWrite">Написать в Telegram</a></div>
+  <div class="ft-cols" id="ftCols"></div>
+</div><div class="wrap ft-bot"><span>© <span id="ftYear">2026</span> NEYTRONIX. <span data-i="fRights">Все права защищены.</span></span><span><a data-i="nLib" href="library.html">Библиотека</a> · <a data-i="nStore" href="store.html">Магазин</a> · <a data-i="nLogin" href="login.html">Войти</a></span></div></footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Наверх" data-i-al="toTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<template id="lgT1"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#0A1A33"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(0 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(60 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><ellipse cx="20" cy="20" rx="15" ry="5.6" transform="rotate(120 20 20)" fill="none" stroke="#6CC4FF" stroke-opacity=".38" stroke-width="1"/><g class="lg-nuc"><circle cx="18.4" cy="18.8" r="2.3" fill="#1E6BFF"/><circle cx="21.7" cy="19.1" r="2.3" fill="#5CC8FF"/><circle cx="20" cy="21.8" r="2.3" fill="#2F86FF"/><circle cx="19.8" cy="19.9" r="2.3" fill="#9fe0ff"/></g><g transform="rotate(0 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g><g transform="rotate(60 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="3.1s" begin="-1.2s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g><g transform="rotate(120 20 20)"><circle r="2.1" fill="#9fe0ff"><animateMotion dur="3.8s" begin="-2.1s" repeatCount="indefinite" path="M35 20a15 5.6 0 1 1-30 0a15 5.6 0 1 1 30 0"/></circle></g></svg></template><template id="lgT2"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="lgW"><circle cx="20" cy="20" r="17"/></clipPath></defs><circle cx="20" cy="20" r="20" fill="#0A1A33"/><g clip-path="url(#lgW)" transform="translate(0 0)"><g><circle cx="0.0" cy="13.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="3.4" cy="16.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="6.8" cy="19.0" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="10.2" cy="19.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="13.6" cy="19.0" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="17.0" cy="16.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="20.4" cy="13.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="23.8" cy="10.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="27.2" cy="8.6" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="30.6" cy="7.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="34.0" cy="8.6" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="37.4" cy="10.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="40.8" cy="13.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="44.2" cy="16.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="47.6" cy="19.0" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="51.0" cy="19.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="54.4" cy="19.0" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="57.8" cy="16.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="61.2" cy="13.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="64.6" cy="10.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="68.0" cy="8.6" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="71.4" cy="7.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="74.8" cy="8.6" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="78.2" cy="10.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="81.6" cy="13.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="85.0" cy="16.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="0.0" cy="19.0" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="3.4" cy="21.5" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="6.8" cy="22.8" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="10.2" cy="22.5" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="13.6" cy="20.8" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="17.0" cy="17.9" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="20.4" cy="14.8" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="23.8" cy="12.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="27.2" cy="11.0" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="30.6" cy="11.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="34.0" cy="13.0" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="37.4" cy="15.9" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="40.8" cy="19.0" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="44.2" cy="21.5" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="47.6" cy="22.8" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="51.0" cy="22.5" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="54.4" cy="20.8" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="57.8" cy="17.9" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="61.2" cy="14.8" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="64.6" cy="12.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="68.0" cy="11.0" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="71.4" cy="11.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="74.8" cy="13.0" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="78.2" cy="15.9" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="81.6" cy="19.0" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="85.0" cy="21.5" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="0.0" cy="23.9" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="3.4" cy="25.6" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="6.8" cy="25.9" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="10.2" cy="24.6" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="13.6" cy="22.0" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="17.0" cy="18.9" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="20.4" cy="16.1" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="23.8" cy="14.4" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="27.2" cy="14.1" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="30.6" cy="15.4" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="34.0" cy="18.0" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="37.4" cy="21.1" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="40.8" cy="23.9" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="44.2" cy="25.6" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="47.6" cy="25.9" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="51.0" cy="24.6" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="54.4" cy="22.0" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="57.8" cy="18.9" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="61.2" cy="16.1" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="64.6" cy="14.4" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="68.0" cy="14.1" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="71.4" cy="15.4" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="74.8" cy="18.0" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="78.2" cy="21.1" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="81.6" cy="23.9" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="85.0" cy="25.6" r="1.4" fill="#5CC8FF" opacity="1.00"/><circle cx="0.0" cy="28.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="3.4" cy="29.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="6.8" cy="28.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="10.2" cy="26.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="13.6" cy="23.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="17.0" cy="20.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="20.4" cy="17.9" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="23.8" cy="17.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="27.2" cy="17.9" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="30.6" cy="20.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="34.0" cy="23.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="37.4" cy="26.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="40.8" cy="28.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="44.2" cy="29.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="47.6" cy="28.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="51.0" cy="26.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="54.4" cy="23.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="57.8" cy="20.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="61.2" cy="17.9" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="64.6" cy="17.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="68.0" cy="17.9" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="71.4" cy="20.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="74.8" cy="23.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="78.2" cy="26.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="81.6" cy="28.3" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="85.0" cy="29.1" r="0.9" fill="#2F86FF" opacity="0.74"/><circle cx="0.0" cy="32.1" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="3.4" cy="31.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="6.8" cy="30.0" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="10.2" cy="27.2" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="13.6" cy="24.1" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="17.0" cy="21.6" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="20.4" cy="20.3" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="23.8" cy="20.6" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="27.2" cy="22.4" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="30.6" cy="25.2" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="34.0" cy="28.3" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="37.4" cy="30.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="40.8" cy="32.1" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="44.2" cy="31.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="47.6" cy="30.0" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="51.0" cy="27.2" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="54.4" cy="24.1" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="57.8" cy="21.6" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="61.2" cy="20.3" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="64.6" cy="20.6" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="68.0" cy="22.4" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="71.4" cy="25.2" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="74.8" cy="28.3" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="78.2" cy="30.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="81.6" cy="32.1" r="0.9" fill="#1E6BFF" opacity="0.48"/><circle cx="85.0" cy="31.8" r="0.9" fill="#1E6BFF" opacity="0.48"/><animateTransform attributeName="transform" type="translate" from="0 0" to="-40.8 0" dur="4s" repeatCount="indefinite"/></g></g></svg></template><template id="lgT3"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><defs><radialGradient id="lgG"><stop offset="0" stop-color="#9fe0ff"/><stop offset=".5" stop-color="#2F86FF"/><stop offset="1" stop-color="#2F86FF" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="#0A1A33"/><circle cx="20" cy="20" r="8" fill="url(#lgG)"/><circle cx="20" cy="20" r="3.2" fill="#e6f4ff"/><circle cx="20" cy="20" r="11" fill="none" stroke="#5CC8FF" stroke-width="1.6" stroke-dasharray="17 52" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="1.8s" repeatCount="indefinite"/></circle><circle cx="20" cy="20" r="16" fill="none" stroke="#1E6BFF" stroke-width="1.6" stroke-dasharray="26 75" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="360 20 20" to="0 20 20" dur="2.8s" repeatCount="indefinite"/></circle><g><circle cx="31" cy="20" r="2" fill="#9fe0ff"/><animateTransform attributeName="transform" type="rotate" from="0 20 20" to="360 20 20" dur="1.8s" repeatCount="indefinite"/></g><g><circle cx="20" cy="4" r="2" fill="#5CC8FF"/><animateTransform attributeName="transform" type="rotate" from="360 20 20" to="0 20 20" dur="2.8s" repeatCount="indefinite"/></g></svg></template><script>{const n=new URLSearchParams(location.search).get('logo');const t=n&&document.getElementById('lgT'+n);if(t)document.querySelectorAll('.logo .lg').forEach(e=>e.replaceWith(t.content.firstElementChild.cloneNode(true)));}</script>
+<script>
+{
+  // Резервные данные: снимок /api/storage на 07.12.2026, показывается, если API недоступно (например, в превью).
+  const FALLBACK = {
+    neytronixSite: {heroTitle:'',heroLead:'Разработка и внедрение систем автоматизации и диспетчеризации: интеграция КИП по Modbus RTU/TCP и RS-485, SCADA-системы с архивом, трендами и аварийной сигнализацией, удалённый мониторинг, наладка и ремонт приборов.',
+      about:'От первичного прибора до диспетчерского пункта\nNEYTRONIX выполняет работы по автоматизации для промышленных предприятий и коммерческих объектов. Подключение приборов, разработку программного обеспечения и пусконаладку ведёт одна команда, что исключает разрыв ответственности между подрядчиками.',
+      services:'SCADA и диспетчеризация — Сбор данных с приборов по Modbus, архивирование, тренды, аварийная сигнализация и сменные отчёты.\nИнтеграция КИП — Подключение датчиков и вторичных приборов по Modbus RTU/ASCII, Modbus TCP, RS-485, RS-232 и Ethernet.\nТелеметрия на базе ESP32 — Сбор данных с удалённых объектов, дистанционный контроль и управление оборудованием.\nАСУ ТП и КИП — Контроль, измерение и регулирование технологических параметров. Наладка и ремонт приборов.\nОповещения и чат-боты — Оповещение персонала об авариях в Telegram и по SMS, приём заявок, интеграция с базами данных.\nПрограммное обеспечение — Разработка веб-сервисов, приложений для Android и Windows.',
+      offer:'Направьте описание объекта и перечень приборов. Подготовим техническое решение и коммерческое предложение.',telegram:'@Abdulaziz_M21',phone:'+998944192193',email:'lazizmambetov5@gmail.com'},
+    neytronixProjects:[
+      {title:'Контроль температуры металла',description:'SCADA для двухканального пирометра СТАЛЬ-4: опрос по Modbus, архив измерений, SMS-оповещения и передача данных в облако.'},
+      {title:'Веб-SCADA',description:'Веб-панель с текущими показаниями, графиками, архивом и выгрузкой графиков в PDF.'},
+      {title:'Учёт расхода',description:'Подключение FloBoss 103 к веб-системе с расчётом расхода через диафрагму по методике AGA3.'},
+      {title:'Шлюз на ESP32',description:'Компактный шлюз опрашивает приборы по RS-485 и передаёт данные на сервер.'},
+      {title:'Мониторинг ОВЕН ТРМ1',description:'Программа мониторинга с круговым индикатором и трендом измеряемого параметра.',url:'https://crmzscada.netlify.app/'},
+      {title:'Учёт поверки приборов КИПиА',description:'Веб-приложение отслеживает сроки поверки и номера паспортов, отправляет напоминания в Telegram.',url:'https://webkipcrmz.netlify.app/'}],
+    neytronixNews:[{date:'02.12.2026',title:'Скоро новый год',description:'Ожидайте большего!!!',image:''}],
+    neytronixPartners:[{name:'Hypex Systems',description:'Системы и автоматизация',url:'https://www.hypex.site'}]
+  };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = u => /^(https?:\/\/|\/|[\w-]+\.html)/i.test(String(u||'')) ? esc(u) : '';
+  const $ = id => document.getElementById(id);
+  const pad = i => String(i + 1).padStart(2, '0');
+
+
+  /* ---------- Языки ---------- */
+  const UI_UZ = {
+    promo:'Veb-SCADA namoyishi',
+    nServices:'Xizmatlar', nProjects:'Loyihalar', nNews:'Yangiliklar', nLib:'Kutubxona', nPartners:'Hamkorlar', nStore:'Doʻkon', nAbout:'Biz haqimizda', nLogin:'Kirish',
+    discuss:'Loyihani muhokama qilish', discussShort:'Bogʻlanish', discussShortU:'Bogʻlanish', seeU:'Amalda koʻrish', see:'Amalda koʻrish', seeProj:'Loyihalarni koʻrish →', logosCap:'Biz ishlaydigan protokollar va uskunalar', h1:'Texnologik jarayonlarni<br>avtomatlashtirish va<br><span class="gr">dispetcherlashtirish</span>', mSol:'Yechimlar', mRes:'Resurslar', mCo:'Kompaniya', mScada:'SCADA va monitoring', mKip:'TJABT va NOʻA', mApps:'Ilovalar va botlar', mAllProj:'Barcha loyihalar', mDemo1:'OVEN TRM1 monitoringi ↗', mDemo2:'NOʻA qiyoslash hisobi ↗', mContacts:'Kontaktlar', discussArrow:'Telegramda yozish →', ourServices:'Xizmatlarimiz',
+    tagline:'TJABT · NOʻA · SCADA',
+    sSensor:'DATCHIK · MODBUS', sGw:'ESP32 SHLYUZI · RS-485', sSrv:'SERVER · ARXIV', sPanel:'4-PECH · MEʼYORDA',
+    eAbout:'NEYTRONIX haqida', st1:'Ishlab chiqarish nazorati', st2:'Amalga oshirilgan loyihalar', st3:'Ish yoʻnalishlari',
+    eServ:'Nima bilan shugʻullanamiz', hServ:'Ish yoʻnalishlari',
+    eProj:'Amaliy yechimlar', hProj:'Amalga oshirilgan loyihalar',
+    eNews:'Yangilanishlar', ePart:'Hamkorlik', hPart:'Hamkorlar', hCta:'Vazifani muhokama qilish',
+    ch1:'Birlamchi asboblar', ch1d:'Bosim datchiklari, termojuftlar, pirometrlar, sarf oʻlchagichlar.', ch2:'Ikkilamchi asboblar va PLK', ch2d:'OVEN TRM, rostlagichlar, kontrollerlar, sarf hisoblagichlari.', ch3:'Aloqa kanallari', ch3d:'RS-485, Ethernet liniyalari, ESP32 shlyuzlari, GSM va Wi‑Fi.', ch4:'Server va arxiv', ch4d:'Asboblarni soʻrash, maʼlumotlar bazasi, oʻlchovlar arxivi, hisob-kitoblar.', ch5:'Dispetcherlik punkti', ch5d:'Veb-SCADA, trendlar, avariya signalizatsiyasi, hisobotlar, Telegram ogohlantirishlari.',
+    fTag:'Texnologik jarayonlarni avtomatlashtirish, NOʻA va SCADA.', fContacts:'Kontaktlar', fSections:'Boʻlimlar', fWrite:'Telegramda yozish', fRights:'Barcha huquqlar himoyalangan.'
+  };
+  const T = {
+    ru:{ implemented:'Внедрено у заказчика', open:'Открыть проект →', noProj:'Проекты скоро появятся.', noNews:'Новостей пока нет.', noPart:'Скоро здесь появятся партнёры.',
+         tg:'Telegram', phone:'Телефон', mail:'Почта', title:'NEYTRONIX — автоматизация',
+         aPyro:'ПИРОМЕТР', aOrif:'ДИАФРАГМА · AGA3', aFlow:'Q м³/ч', aOwen:'ОВЕН ТРМ', aNews:'НОВОСТИ',
+         strip:['MODBUS','RS-485','ESP32','ОВЕН','FloBoss','SCADA','СТАЛЬ-4','Telegram','TCP/IP','RS-232','Modbus TCP','ТРМ202'] },
+    uz:{ implemented:'Mijozda joriy etilgan', open:'Loyihani ochish →', noProj:'Loyihalar tez orada paydo boʻladi.', noNews:'Hozircha yangiliklar yoʻq.', noPart:'Tez orada hamkorlar paydo boʻladi.',
+         tg:'Telegram', phone:'Telefon', mail:'Pochta', title:'NEYTRONIX — avtomatlashtirish',
+         aPyro:'PIROMETR', aOrif:'DIAFRAGMA · AGA3', aFlow:'Q m³/soat', aOwen:'OVEN TRM', aNews:'YANGILIKLAR',
+         strip:['MODBUS','RS-485','ESP32','OVEN','FloBoss','SCADA','STAL-4','Telegram','TCP/IP','RS-232','Modbus TCP','TRM202'] }
+  };
+  // Узбекские версии текущего содержимого сайта. Ключ — русский заголовок из админки.
+  // Новые записи без перевода показываются по-русски; в админке можно добавить поля с суффиксом _uz (title_uz, description_uz, heroTitle_uz…).
+  const UZ = {
+    heroTitle:'',
+    heroLead:'Avtomatlashtirish va dispetcherlashtirish tizimlarini ishlab chiqish va joriy etish: NOʻA asboblarini Modbus RTU/TCP va RS-485 orqali integratsiya qilish, arxiv, trendlar va avariya signalizatsiyasiga ega SCADA tizimlari, masofaviy monitoring, asboblarni sozlash va taʼmirlash.',
+    about:'Birlamchi asbobdan dispetcherlik punktigacha\nNEYTRONIX sanoat korxonalari va tijorat obyektlarida avtomatlashtirish ishlarini bajaradi. Asboblarni ulash, dasturiy taʼminotni ishlab chiqish va ishga tushirish-sozlash ishlarini bitta jamoa olib boradi, bu pudratchilar oʻrtasida masʼuliyat uzilishiga yoʻl qoʻymaydi.',
+    offer:'Obyekt tavsifi va asboblar roʻyxatini yuboring. Texnik yechim va tijorat taklifini tayyorlaymiz.',
+    services:{
+      'SCADA и диспетчеризация':['SCADA va dispetcherlashtirish','Asboblardan Modbus orqali maʼlumot yigʻish, arxivlash, trendlar, avariya signalizatsiyasi va smena hisobotlari.'],
+      'Интеграция КИП':['NOʻA integratsiyasi','Datchik va ikkilamchi asboblarni Modbus RTU/ASCII, Modbus TCP, RS-485, RS-232 va Ethernet orqali ulash.'],
+      'Телеметрия на базе ESP32':['ESP32 asosidagi telemetriya','Masofaviy obyektlardan maʼlumot yigʻish, uskunalarni masofadan nazorat qilish va boshqarish.'],
+      'АСУ ТП и КИП':['TJABT va NOʻA','Texnologik parametrlarni nazorat qilish, oʻlchash va rostlash. Asboblarni sozlash va taʼmirlash.'],
+      'Оповещения и чат-боты':['Ogohlantirishlar va chat-botlar','Xodimlarni avariyalar haqida Telegram va SMS orqali ogohlantirish, arizalarni qabul qilish, maʼlumotlar bazalari bilan integratsiya.'],
+      'Программное обеспечение':['Dasturiy taʼminot','Veb-servislar, Android va Windows ilovalarini ishlab chiqish.']
+    },
+    projects:{
+      'Контроль температуры металла':['Metall haroratini nazorat qilish','Ikki kanalli STAL-4 pirometri uchun SCADA: Modbus orqali soʻrov, oʻlchovlar arxivi, SMS-ogohlantirishlar va maʼlumotlarni bulutga uzatish.'],
+      'Веб-SCADA':['Veb-SCADA','Joriy koʻrsatkichlar, grafiklar, arxiv va grafiklarni PDF formatida yuklab olish imkoniyatiga ega veb-panel.'],
+      'Учёт расхода':['Sarfni hisobga olish','FloBoss 103 ni veb-tizimga ulash va AGA3 metodikasi boʻyicha diafragma orqali sarfni hisoblash.'],
+      'Шлюз на ESP32':['ESP32 shlyuzi','Ixcham shlyuz asboblarni RS-485 orqali soʻraydi va maʼlumotlarni serverga uzatadi.'],
+      'Мониторинг ОВЕН ТРМ1':['OVEN TRM1 monitoringi','Doiraviy indikator va oʻlchanayotgan parametr trendiga ega monitoring dasturi.'],
+      'Учёт поверки приборов КИПиА':['NOʻA asboblarini qiyoslash hisobi','Veb-ilova qiyoslash muddatlari va pasport raqamlarini kuzatadi, Telegramga eslatmalar yuboradi.']
+    },
+    news:{ 'Скоро новый год':['Tez orada Yangi yil','Koʻproq narsalarni kuting!'] },
+    partners:{ 'Системы и автоматизация':'Tizimlar va avtomatlashtirish' }
+  };
+
+  let lang = 'ru';
+  try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('nx-lang') || 'ru'; } catch {}
+  if (!['ru','uz'].includes(lang)) lang = 'ru';
+  const t = k => T[lang][k];
+  // поле записи на текущем языке: сначала поле _uz из админки, потом встроенный перевод, потом русский
+  const loc = (obj, field, builtIn) => lang === 'uz' ? (obj?.[field + '_uz'] || builtIn || obj?.[field] || '') : (obj?.[field] || '');
+
+  /* ---------- Тематические иллюстрации к проектам (свои, векторные) ---------- */
+  const G='#1661F0', L='#6CC4FF', D='#2b2b2b', M='#555', F='font-family="Fira Sans Condensed, Roboto Condensed, Arial Narrow, sans-serif"';
+  const frame = inner => `<svg class="art" viewBox="0 0 320 180" role="img" aria-hidden="true"><defs><pattern id="gp" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#1a1a1a"/></pattern></defs><rect width="320" height="180" fill="url(#gp)"/>${inner}</svg>`;
+  const ART = {
+    furnace: () => frame(`<defs><radialGradient id="fuG" cx="35%" cy="65%" r="60%"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient><linearGradient id="fuH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".45" stop-color="#ff9a1f"/><stop offset="1" stop-color="#b8300a"/></linearGradient><linearGradient id="fuB" x1="0" x2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff5a12"/></linearGradient><filter id="fuF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+      <rect width="320" height="180" fill="url(#fuG)"/>
+      <rect x="30" y="36" width="134" height="128" fill="#191919" stroke="#333"/><rect x="30" y="36" width="134" height="10" fill="#242424"/>
+      <rect x="48" y="70" width="98" height="66" fill="url(#fuH)" class="nx-glow"/>
+      <g fill="#fff3c2" opacity=".9"><path class="nx-fl" d="M66 136c0-18 12-18 12-36 8 12 12 18 12 36z"/><path class="nx-fl d2" d="M96 136c0-14 10-16 10-30 7 10 10 15 10 30z"/><path class="nx-fl d3" d="M120 136c0-10 7-12 7-22 5 8 8 12 8 22z"/></g>
+      ${[0,1,2,3,4,5].map(i=>`<circle class="nx-spark" style="animation-delay:${-i*0.45}s" cx="${64+i*14}" cy="70" r="1.6" fill="#ffd25a"/>`).join('')}
+      <rect x="140" y="128" width="78" height="14" fill="url(#fuB)" filter="url(#fuF)" opacity=".8"/><rect x="140" y="128" width="78" height="14" fill="url(#fuB)"/>
+      <rect x="130" y="142" width="110" height="6" fill="#2d2d2d"/>
+      <g transform="rotate(-28 262 84)"><rect x="240" y="76" width="50" height="18" rx="3" fill="#2a2a2a" stroke="#555"/><rect x="232" y="79" width="10" height="12" fill="#444"/></g>
+      <path d="M264 92v52m-14 12 14-12 14 12" stroke="#555" stroke-width="3" fill="none"/>
+      <path class="nx-laser" d="M236 98 L196 131" stroke="#ff4040" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <circle cx="196" cy="131" r="3" fill="#ff4040" class="nx-pulse"/>
+      <rect x="224" y="16" width="84" height="40" fill="#0b0b0b" stroke="${G}"/><text x="232" y="29" fill="#8a8a8a" ${F} font-size="9" font-weight="700">СТАЛЬ-4 · T1</text>
+      <text x="232" y="50" fill="${L}" ${F} font-size="20" font-weight="800"><tspan data-live="1236,1264,0">1250</tspan>°C</text>`),
+    scada: () => frame(`<defs><linearGradient id="scA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G}" stop-opacity=".45"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></linearGradient><clipPath id="scC"><rect x="112" y="40" width="176" height="80"/></clipPath></defs>
+      <rect x="20" y="14" width="280" height="154" rx="4" fill="#0d0f0d" stroke="#2c2c2c"/><rect x="20" y="14" width="280" height="16" rx="4" fill="#181a18"/>
+      <g fill="#444"><circle cx="30" cy="22" r="2.5"/><circle cx="39" cy="22" r="2.5"/><circle cx="48" cy="22" r="2.5" fill="${G}"/></g><text x="60" y="25.5" fill="#8a8a8a" ${F} font-size="9" font-weight="700">SCADA · LIVE</text>
+      ${[['T1','612,648,0'],['T2','402,431,0'],['P','5.8,6.4,2']].map(([k,r],i)=>`<rect x="30" y="${40+i*42}" width="72" height="36" fill="#141714" stroke="#262a26"/><circle class="nx-led" style="animation-delay:${i*0.7}s" cx="94" cy="${47+i*42}" r="2.5" fill="${G}"/><text x="36" y="${51+i*42}" fill="#7d7d7d" ${F} font-size="8.5" font-weight="700">${k}</text><text x="36" y="${70+i*42}" fill="#fff" ${F} font-size="15" font-weight="800" data-live="${r}">${r.split(',')[0]}</text>`).join('')}
+      <g stroke="#1d221d">${[0,1,2,3].map(i=>`<path d="M112 ${40+i*26.6}H288"/>`).join('')}</g>
+      <g clip-path="url(#scC)"><g class="nx-scroll"><path d="M112 104 L134 92 L156 98 L178 76 L200 84 L222 62 L244 70 L266 56 L288 66 L310 58 L332 70 L354 60 L376 74 L398 66 L420 80 L442 70 L464 64 V120 H112Z" fill="url(#scA)"/><path d="M112 104 L134 92 L156 98 L178 76 L200 84 L222 62 L244 70 L266 56 L288 66 L310 58 L332 70 L354 60 L376 74 L398 66 L420 80 L442 70 L464 64" fill="none" stroke="${L}" stroke-width="2"/></g></g>
+      <path d="M112 58H288" stroke="#ff4d4d" stroke-dasharray="5 4" opacity=".8"/>
+      <rect class="nx-scan" x="112" y="40" width="1.5" height="80" fill="#fff" opacity=".5"/>
+      ${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect class="nx-bar" style="animation-delay:${-i*0.37}s" x="${114+i*17.4}" y="128" width="11" height="32" fill="${i%4==3?'#234a8a':G}"/>`).join('')}`),
+    flow: () => frame(`<defs><linearGradient id="flP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".35" stop-color="#2a2a2a"/><stop offset="1" stop-color="#141414"/></linearGradient><clipPath id="flC"><rect x="10" y="104" width="300" height="26"/></clipPath></defs>
+      <rect x="10" y="100" width="300" height="34" fill="url(#flP)" stroke="#3a3a3a"/>
+      <g clip-path="url(#flC)">${Array.from({length:14},(_,i)=>`<circle class="nx-pt" style="animation-delay:${-i*0.26}s" cx="0" cy="${108+(i*7)%20}" r="${1.4+(i%3)*.5}" fill="${i%2?L:'#5fd0ff'}"/>`).join('')}</g>
+      <rect x="140" y="92" width="8" height="50" fill="#3a3a3a"/><rect x="172" y="92" width="8" height="50" fill="#3a3a3a"/><rect x="157" y="94" width="6" height="46" fill="${G}"/>
+      <path d="M144 100V66h16M176 100V66h-16" stroke="#777" stroke-width="2" fill="none"/>
+      <rect x="132" y="40" width="56" height="28" rx="3" fill="#1e1e1e" stroke="#555"/><text x="160" y="58" fill="${L}" ${F} font-size="11" font-weight="800" text-anchor="middle">ΔP</text>
+      <path class="nx-sig" d="M188 54 H212 V40" stroke="${G}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>
+      <rect x="206" y="10" width="102" height="62" fill="#0b0b0b" stroke="${G}"/><text x="214" y="23" fill="#8a8a8a" ${F} font-size="8.5" font-weight="700">FLOBOSS 103 · AGA3</text>
+      <text x="214" y="46" fill="#fff" ${F} font-size="20" font-weight="800" data-live="398,426,1">412.6</text><text x="214" y="60" fill="${L}" ${F} font-size="9" font-weight="700">Q, м³/ч</text>
+      <text x="22" y="92" fill="#6d6d6d" ${F} font-size="9" font-weight="700">DN150 · ГАЗ</text>`),
+    esp: () => frame(`<defs><linearGradient id="esB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14401a"/><stop offset="1" stop-color="#0a2410"/></linearGradient></defs>
+      ${[0,1,2].map(i=>`<rect x="12" y="${26+i*48}" width="62" height="34" fill="#151515" stroke="#3d3d3d"/><text x="18" y="${37+i*48}" fill="#7d7d7d" ${F} font-size="7.5" font-weight="700">ID ${i+1} · RS-485</text><text x="18" y="${54+i*48}" fill="${L}" ${F} font-size="13" font-weight="800" data-live="${['21,26,1','4.1,4.9,2','56,71,0'][i]}">0</text><path id="esW${i}" d="M74 ${43+i*48} H96 V104 H128" stroke="#2c4f86" stroke-width="1.6" fill="none"/><circle r="2.6" fill="${L}"><animateMotion dur="1.8s" begin="${i*0.6}s" repeatCount="indefinite" path="M74 ${43+i*48} H96 V104 H128"/></circle>`).join('')}
+      <rect x="128" y="62" width="124" height="88" rx="3" fill="url(#esB)" stroke="${G}"/>
+      ${Array.from({length:10},(_,i)=>`<rect x="${136+i*11}" y="57" width="5" height="7" fill="#c9a43a"/><rect x="${136+i*11}" y="148" width="5" height="7" fill="#c9a43a"/>`).join('')}
+      <rect x="156" y="78" width="70" height="52" rx="2" fill="#bcbcbc"/><rect x="160" y="82" width="62" height="44" fill="#9d9d9d"/><text x="191" y="108" fill="#2a2a2a" ${F} font-size="12" font-weight="800" text-anchor="middle">ESP32</text>
+      <path d="M232 76h10v6h-6v6h6v6h-6v6h6" stroke="#c9a43a" stroke-width="1.6" fill="none"/><circle cx="240" cy="138" r="3" fill="${L}" class="nx-led"/>
+      ${[0,1,2].map(i=>`<path class="nx-wifi" style="animation-delay:${i*0.25}s" d="M${191-12-i*9} ${52-i*7} a${14+i*9} ${14+i*9} 0 0 1 ${2*(12+i*9)} 0" stroke="${L}" stroke-width="2" fill="none"/>`).join('')}
+      <path d="M262 46c-12 0-16-16-2-18 2-12 22-14 26-2 12-2 16 16 4 20z" fill="#1e1e1e" stroke="${G}" stroke-width="1.6"/><path class="nx-up" d="M276 40V24m-6 6 6-6 6 6" stroke="${L}" stroke-width="2" fill="none"/>
+      <path class="nx-sig" d="M222 50 Q240 30 262 38" stroke="${G}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/>`),
+    gauge: () => frame(`<defs><clipPath id="gaC"><rect x="206" y="44" width="96" height="92"/></clipPath><linearGradient id="gaA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G}" stop-opacity=".4"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></linearGradient></defs>
+      <rect x="22" y="12" width="168" height="158" rx="6" fill="#161616" stroke="#3a3a3a"/><rect x="28" y="18" width="156" height="146" rx="4" fill="#0e0e0e"/>
+      <text x="38" y="34" fill="#8a8a8a" ${F} font-size="9" font-weight="700">ОВЕН ТРМ1</text>
+      <path d="M68 118 A50 50 0 1 1 144 118" fill="none" stroke="#262626" stroke-width="10"/>
+      <path d="M68 118 A50 50 0 0 1 82 54" fill="none" stroke="#2fb344" stroke-width="10"/><path d="M82 54 A50 50 0 0 1 132 54" fill="none" stroke="#e0b400" stroke-width="10"/><path d="M132 54 A50 50 0 0 1 144 118" fill="none" stroke="#e04848" stroke-width="10"/>
+      ${Array.from({length:11},(_,i)=>{const a=(-225+i*27)*Math.PI/180;return `<path d="M${106+Math.cos(a)*36} ${86+Math.sin(a)*36}L${106+Math.cos(a)*41} ${86+Math.sin(a)*41}" stroke="#777" stroke-width="1.5"/>`}).join('')}
+      <g class="nx-needle"><path d="M106 86 L106 44" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><circle cx="106" cy="86" r="6" fill="#fff"/><circle cx="106" cy="86" r="2.5" fill="#0e0e0e"/>
+      <rect x="72" y="122" width="68" height="28" fill="#07111f" stroke="#17325a"/><text x="106" y="142" fill="${L}" ${F} font-size="17" font-weight="800" text-anchor="middle" data-live="372,398,1">387.5</text>
+      <text x="210" y="34" fill="#8a8a8a" ${F} font-size="9" font-weight="700">ТРЕНД · °C</text>
+      <rect x="206" y="44" width="96" height="92" fill="#0e0e0e" stroke="#262626"/>
+      <g clip-path="url(#gaC)"><g class="nx-scroll2">${(()=>{const p=[96,86,92,70,78,64,74,60,72,96,86,92,70,78,64,74,60,72,96];const pts=p.map((y,i)=>`${206+i*12},${y+20}`).join(' ');return `<polygon points="206,136 ${pts} ${206+18*12},136" fill="url(#gaA)"/><polyline points="${pts}" fill="none" stroke="${L}" stroke-width="2"/>`})()}</g></g>`),
+    kip: () => frame(`<rect x="14" y="14" width="186" height="152" fill="#121212" stroke="#333"/><rect x="14" y="14" width="186" height="20" fill="#1c1c1c"/>
+      <text x="22" y="28" fill="#8a8a8a" ${F} font-size="8.5" font-weight="700">ПРИБОР</text><text x="104" y="28" fill="#8a8a8a" ${F} font-size="8.5" font-weight="700">ПОВЕРКА</text>
+      <rect class="nx-row" x="15" y="36" width="184" height="24" fill="${G}" opacity=".12"/>
+      ${[['PI-101','12.03.27','#2fb344'],['TE-204','04.01.27','#e0b400'],['PT-305','11.12.26','#e04848'],['FT-410','22.08.27','#2fb344'],['LT-512','17.05.27','#2fb344']].map(([a,b,c],i)=>`<text x="22" y="${52+i*25}" fill="#ddd" ${F} font-size="11" font-weight="700">${a}</text><text x="104" y="${52+i*25}" fill="#aaa" ${F} font-size="11">${b}</text><circle cx="184" cy="${48+i*25}" r="4" fill="${c}" ${c=='#e04848'?'class="nx-led"':''}/><path d="M22 ${59+i*25}H192" stroke="#1f1f1f"/>`).join('')}
+      <rect x="218" y="10" width="88" height="162" rx="12" fill="#1b1b1b" stroke="#444"/><rect x="224" y="22" width="76" height="140" rx="4" fill="#0c1116"/>
+      <g class="nx-bell" style="transform-origin:262px 34px"><path d="M256 40c0-8 3-11 6-11s6 3 6 11l2 3h-16z" fill="${L}"/><circle cx="262" cy="45" r="1.6" fill="${L}"/></g>
+      <g class="nx-msg"><rect x="228" y="56" width="68" height="40" rx="6" fill="#1f2c38"/><rect x="232" y="61" width="5" height="5" rx="1" fill="#e04848"/><text x="241" y="66" fill="#fff" ${F} font-size="8" font-weight="700">PT-305</text><text x="232" y="78" fill="#b9c6d1" ${F} font-size="7.5">11.12.26 · 2 дн.</text><text x="232" y="89" fill="#5fb0ff" ${F} font-size="7.5" font-weight="700">Telegram</text></g>
+      <g class="nx-msg d2"><rect x="228" y="102" width="68" height="40" rx="6" fill="#1f2c38"/><rect x="232" y="107" width="5" height="5" rx="1" fill="${G}"/><text x="241" y="112" fill="#fff" ${F} font-size="8" font-weight="700">PI-101 ✓</text><text x="232" y="124" fill="#b9c6d1" ${F} font-size="7.5">→ 12.03.27</text><text x="232" y="135" fill="#5fb0ff" ${F} font-size="7.5" font-weight="700">Telegram</text></g>`),
+    news: () => frame(`<path d="M0 140 L60 110 L110 124 L170 70 L230 90 L320 40" fill="none" stroke="${G}" stroke-width="3"/><circle cx="170" cy="70" r="6" fill="${L}"/><text x="24" y="44" fill="#fff" ${F} font-weight="800" font-size="28">NEYTRONIX</text><text x="24" y="66" fill="${G}" ${F} font-weight="700" font-size="14">${t('aNews')}</text>`),
+    generic: () => frame(`<rect x="60" y="40" width="200" height="100" fill="${D}" stroke="${M}"/><path d="M80 120 L120 90 L150 104 L190 70 L240 86" fill="none" stroke="${L}" stroke-width="3"/>`)
+  };
+  // живые цифры на иллюстрациях проектов
+  setInterval(() => document.querySelectorAll('.art [data-live]').forEach(el => {
+    const [a, b, d] = el.dataset.live.split(',').map(Number);
+    let v = el.dataset.v ? +el.dataset.v : (a + b) / 2;
+    v = Math.min(b, Math.max(a, v + (Math.random() - .5) * (b - a) * .18));
+    el.dataset.v = v; el.textContent = v.toFixed(d);
+  }), 1100);
+  function artFor(x){
+    x = String(x || '').toLowerCase();
+    if (/температур|металл|пирометр|печ/.test(x)) return ART.furnace();
+    if (/scada|скада|панел/.test(x)) return ART.scada();
+    if (/расход|floboss|aga/.test(x)) return ART.flow();
+    if (/esp|шлюз/.test(x)) return ART.esp();
+    if (/овен|трм|индикатор/.test(x)) return ART.gauge();
+    if (/поверк|кип/.test(x)) return ART.kip();
+    return ART.generic();
+  }
+
+  async function load(key){
+    try { const r = await fetch('/api/storage/' + key, {headers:{Accept:'application/json'}}); if(!r.ok) throw 0; const j = await r.json(); return j.value ?? FALLBACK[key]; }
+    catch { return FALLBACK[key]; }
+  }
+
+  // Заголовок: последние слова — зелёным
+  function splitTitle(s){
+    const w = String(s || '').trim().split(/\s+/); if (w.length < 3) return esc(s);
+    const k = Math.max(1, Math.round(w.length / 3));
+    return `<span>${esc(w.slice(0, -k).join(' '))}</span><br><span class="gr">${esc(w.slice(-k).join(' '))}</span>`;
+  }
+
+  const ICONS = [
+    '<svg viewBox="0 0 40 40"><path d="M4 34h32M8 30V20m8 10V12m8 18V16m8 14V6"/></svg>',
+    '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13"/><path d="M20 20l8-7M20 7v4M7 20h4M33 20h-4"/></svg>',
+    '<svg viewBox="0 0 40 40"><rect x="10" y="10" width="20" height="20"/><path d="M15 4v6m10-6v6M15 30v6m10-6v6M4 15h6m-6 10h6M30 15h6m-6 10h6"/></svg>',
+    '<svg viewBox="0 0 40 40"><path d="M6 34V14l14-8 14 8v20M14 34V22h12v12"/></svg>',
+    '<svg viewBox="0 0 40 40"><path d="M6 8h28v18H16l-8 7v-7H6z"/></svg>',
+    '<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28"/><path d="M6 14h28M12 22l4 4-4 4M20 30h8"/></svg>'
+  ];
+
+  const DATA = { neytronixSite: FALLBACK.neytronixSite, neytronixProjects: FALLBACK.neytronixProjects, neytronixNews: FALLBACK.neytronixNews, neytronixPartners: FALLBACK.neytronixPartners };
+
+  function renderSite(){
+    const s = DATA.neytronixSite || {};
+    const ht = loc(s, 'heroTitle', UZ.heroTitle);
+    $('heroLead').innerHTML = (ht ? `<b>${esc(ht)}.</b> ` : '') + esc(loc(s, 'heroLead', UZ.heroLead));
+    const [head, ...rest] = String(loc(s, 'about', UZ.about)).split('\n');
+    if (head) $('aboutHead').textContent = head;
+    $('aboutText').textContent = rest.join(' ');
+    const ruLines = String(s.services || '').split('\n').filter(Boolean);
+    const uzLines = String(s.services_uz || '').split('\n').filter(Boolean);
+    $('statServ').textContent = ruLines.length;
+    $('servicesList').innerHTML = ruLines.map((line, i) => {
+      let [title, ...d] = line.split(' — '); let desc = d.join(' — ');
+      if (lang === 'uz') {
+        if (uzLines[i]) { const [a, ...b] = uzLines[i].split(' — '); title = a; desc = b.join(' — '); }
+        else if (UZ.services[title.trim()]) [title, desc] = UZ.services[title.trim()];
+      }
+      return `<div class="cell">${ICONS[i % ICONS.length]}<h3>${esc(title)}</h3><p>${esc(desc)}</p></div>`;
+    }).join('');
+    $('offerText').textContent = loc(s, 'offer', UZ.offer);
+    const tg = String(s.telegram || '').replace('@', '');
+    if (tg) for (const id of ['tgBtn','ctaBtn','hdrBtn','ftBtn']) $(id).href = 'https://t.me/' + encodeURIComponent(tg);
+    $('contacts').innerHTML = [
+      tg && `${t('tg')}: <a href="https://t.me/${esc(encodeURIComponent(tg))}">@${esc(tg)}</a>`,
+      s.phone && `${t('phone')}: <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`,
+      s.email && `${t('mail')}: <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`
+    ].filter(Boolean).join('<br>');
+  }
+  function renderProjects(){
+    const list = DATA.neytronixProjects || [];
+    $('statProj').textContent = list.length;
+    $('projectsList').innerHTML = list.map((p, i) => {
+      const uz = UZ.projects[String(p.title || '').trim()] || [];
+      return `<div class="cell">${p.image ? `<img class="art" src="${safeUrl(p.image)}" alt="" loading="lazy" style="object-fit:cover">` : artFor(p.title + ' ' + p.description)}<h3>${esc(loc(p, 'title', uz[0]))}</h3><p>${esc(loc(p, 'description', uz[1]))}</p>
+      ${p.url ? `<a class="more" href="${safeUrl(p.url)}" target="_blank" rel="noopener">${t('open')}</a>` : ''}</div>`;
+    }).join('') || `<div class="cell empty">${t('noProj')}</div>`;
+  }
+  function renderNews(){
+    $('newsList').innerHTML = (DATA.neytronixNews || []).map(n => {
+      const uz = UZ.news[String(n.title || '').trim()] || [];
+      return `<article class="cell">${n.image ? `<img class="art" src="${safeUrl(n.image)}" alt="" loading="lazy" style="object-fit:cover">` : ART.news()}<time>${esc(n.date)}</time><h3 style="margin:6px 0 10px">${esc(loc(n, 'title', uz[0]))}</h3><p>${esc(loc(n, 'description', uz[1]))}</p></article>`;
+    }).join('') || `<div class="cell empty">${t('noNews')}</div>`;
+  }
+  function renderPartners(){
+    $('partnersList').innerHTML = (DATA.neytronixPartners || []).map(p => `<a class="cell partner" href="${safeUrl(p.url)}" target="_blank" rel="noopener">
+      <span class="ic">${esc((p.name||'?')[0])}</span><span><h3>${esc(p.name)}</h3><p>${esc(loc(p, 'description', UZ.partners[String(p.description||'').trim()]))}</p></span><span class="gr" style="margin-left:auto;font-size:24px">→</span></a>`).join('') || `<div class="cell empty">${t('noPart')}</div>`;
+  }
+  function renderStrip(){
+    const one = t('strip').map((x, i) => `<span class="lg${i % 6 + 1}">${esc(x)}</span>`).join('');
+    $('strip').innerHTML = `<div class="logos-track">${one}${one.replace(/<span /g, '<span aria-hidden="true" ')}</div>`;
+  }
+
+  // Мега-меню: содержимое по языкам (иконки — простые линейные SVG)
+  const IC = {
+    scada:'<path d="M3 4h18v12H3zM8 20h8M12 16v4"/><path d="M6 12l3-3 3 2 5-5"/>',
+    kip:'<circle cx="12" cy="13" r="7"/><path d="M12 13l4-3M12 6V4"/>',
+    rep:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 13h6M9 17h6M9 9h3"/>',
+    app:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+    ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+    news:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
+    book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/><path d="M20 4v14h-7"/>',
+    cart:'<path d="M3 4h3l2 11h11l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+    team:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/>',
+    hand:'<path d="M3 12l4-4 5 3 5-3 4 4-9 8z"/>',
+    pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'
+  };
+  const TG = 'https://t.me/Abdulaziz_M21';
+  const MENU = {
+    ru: {
+      sol:{h:['Все решения NEYTRONIX','#services'],it:[['scada','SCADA и диспетчеризация','Текущие параметры, архив и аварийная сигнализация.','#services'],['kip','АСУТП и КИП','Шкафы, ПЛК и датчики: от проекта до пуско-наладки.','#services'],['rep','Отчёты и аналитика','Смены, аварии, тренды и выгрузка в PDF.','#services'],['app','Программное обеспечение','Веб-сервисы, Android и Windows, чат-боты.','#services']],bar:['Веб-SCADA <em>в деле</em>','https://crmzscada.netlify.app/']},
+      proj:{h:['Все проекты','#projects'],it:[['ext','Мониторинг ОВЕН ТРМ1','Печи, пирометр и датчики цеха онлайн.','https://crmzscada.netlify.app/'],['ext','Учёт поверки КИПиА','Сроки поверки всех приборов под контролем.','https://webkipcrmz.netlify.app/'],['scada','Панель мониторинга','Обзор цеха, графики и сменные отчёты.','#projects']],bar:['Обсудить <em>свой проект</em>',TG]},
+      res:{h:['Ресурсы','#news'],it:[['news','Новости','Что нового в проектах и компании.','#news'],['book','Библиотека','Документация, схемы и инструкции.','library.html'],['cart','Магазин','Датчики, модули и готовые решения.','store.html']],bar:['Задать <em>вопрос инженеру</em>',TG]},
+      co:{h:['О компании','#about'],it:[['team','О нас','Кто мы и как работаем.','#about'],['hand','Партнёры','С кем делаем проекты.','#partners'],['pin','Контакты','Телефон, Telegram и почта.','#contacts']],bar:['Связаться <em>с нами</em>',TG]},
+      side:['NEYTRONIX','Демонстрация: мониторинг печей и пирометра.','Веб-SCADA','Смотреть в деле']
+    },
+    uz: {
+      sol:{h:['NEYTRONIX barcha yechimlari','#services'],it:[['scada','SCADA va dispetcherlashtirish','Joriy parametrlar, arxiv va avariya signalizatsiyasi.','#services'],['kip','TJABT va NOʻA','Shkaflar, PLK va datchiklar: loyihadan ishga tushirishgacha.','#services'],['rep','Hisobotlar va tahlil','Smenalar, avariyalar, trendlar va PDF eksport.','#services'],['app','Dasturiy taʼminot','Veb-servislar, Android va Windows, chat-botlar.','#services']],bar:['Veb-SCADA <em>amalda</em>','https://crmzscada.netlify.app/']},
+      proj:{h:['Barcha loyihalar','#projects'],it:[['ext','OVEN TRM1 monitoringi','Pechlar, pirometr va sex datchiklari onlayn.','https://crmzscada.netlify.app/'],['ext','NOʻA qiyoslash hisobi','Barcha asboblarning qiyoslash muddatlari nazoratda.','https://webkipcrmz.netlify.app/'],['scada','Monitoring paneli','Sex holati, grafiklar va smena hisobotlari.','#projects']],bar:['Oʻz loyihangizni <em>muhokama qiling</em>',TG]},
+      res:{h:['Resurslar','#news'],it:[['news','Yangiliklar','Loyihalar va kompaniyadagi yangiliklar.','#news'],['book','Kutubxona','Hujjatlar, sxemalar va yoʻriqnomalar.','library.html'],['cart','Doʻkon','Datchiklar, modullar va tayyor yechimlar.','store.html']],bar:['Muhandisga <em>savol bering</em>',TG]},
+      co:{h:['Kompaniya haqida','#about'],it:[['team','Biz haqimizda','Kimmiz va qanday ishlaymiz.','#about'],['hand','Hamkorlar','Kim bilan loyiha qilamiz.','#partners'],['pin','Kontaktlar','Telefon, Telegram va pochta.','#contacts']],bar:['Biz bilan <em>bogʻlaning</em>',TG]},
+      side:['NEYTRONIX','Namoyish: pechlar va pirometr monitoringi.','Veb-SCADA','Amalda koʻrish']
+    }
+  };
+  function renderMenu(){
+    const M = MENU[lang] || MENU.ru, ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '';
+    const FH = lang === 'uz' ? ['Yechimlar','Loyihalar','Resurslar','Kompaniya'] : ['Решения','Проекты','Ресурсы','Компания'];
+    $('ftCols').innerHTML = ['sol','proj','res','co'].map((k, i) => `<div><h3>${FH[i]}</h3>${M[k].it.map(([, ti, , u]) => `<a href="${u}"${ext(u)}>${esc(ti)}</a>`).join('')}</div>`).join('');
+    $('ftYear').textContent = new Date().getFullYear();
+    document.querySelectorAll('.dd[data-mm]').forEach(dd => {
+      const m = M[dd.dataset.mm]; if (!m) return;
+      dd.querySelector('.dd-m').innerHTML = `<div class="mm-main"><h4><a href="${m.h[1]}">${esc(m.h[0])} →</a></h4>${m.it.map(([ic, ti, de, u]) => `<a class="mm-it" href="${u}"${ext(u)}><i><svg viewBox="0 0 24 24">${IC[ic]}</svg></i><b>${esc(ti)}</b><span>${esc(de)}</span></a>`).join('')}<a class="mm-bar" href="${m.bar[1]}"${ext(m.bar[1])}>${m.bar[0]} →</a></div><div class="mm-side"><small>${M.side[0]}</small><h5>${esc(M.side[1])}</h5><a class="mm-card" href="https://crmzscada.netlify.app/" target="_blank" rel="noopener"><strong>${M.side[2]}<em>NEYTRO<b>NIX</b></em></strong><span>${esc(M.side[3])} →</span></a></div>`;
+    });
+  }
+
+  // Статичные надписи: русский текст берётся из разметки, узбекский — из UI_UZ
+  const UI_RU = {};
+  document.querySelectorAll('[data-i]').forEach(el => { UI_RU[el.dataset.i] ??= el.innerHTML; });
+  function renderAll(){
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    document.querySelectorAll('[data-i]').forEach(el => { const v = (lang === 'uz' ? UI_UZ : UI_RU)[el.dataset.i]; if (v != null) el.innerHTML = v; });
+    document.querySelectorAll('[data-lang]').forEach(b => { b.classList.toggle('on', b.dataset.lang === lang); b.setAttribute('aria-pressed', b.dataset.lang === lang); });
+    renderMenu(); renderSite(); renderProjects(); renderNews(); renderPartners(); renderStrip();
+    reveal();
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+    lang = b.dataset.lang;
+    try { localStorage.setItem('nx-lang', lang); } catch {}
+    renderAll();
+  }));
+
+
+  // Появление блоков при прокрутке
+  const still2 = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = ('IntersectionObserver' in window) ? new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); countUp(e.target); }
+  }, {rootMargin: '0px 0px -8% 0px', threshold: .12}) : null;
+  function countUp(el){
+    const b = el.matches('.stat') ? el.querySelector('b') : null;
+    if (!b || still2) return;
+    const m = b.textContent.match(/^(\d+)(.*)$/); if (!m) return;
+    const end = +m[1], tail = m[2], t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 1200), v = Math.round(end * (1 - Math.pow(1 - k, 4))); b.textContent = v + tail; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function reveal(){
+    if (!io) return;
+    document.querySelectorAll('.band .eyebrow, .band h2, .about p, .stat, .ch-step, .grid > .cell, .cta p, .cta .btn, footer .ft-brand, footer .ft-cols > div, .logos-in').forEach(el => {
+      if (el.dataset.rv) return;
+      el.dataset.rv = '1';
+      const sib = [...el.parentElement.children].filter(x => x.matches('.cell, .stat, .ch-step, footer .ft-brand, footer .ft-cols > div'));
+      const i = Math.max(0, sib.indexOf(el));
+      el.style.setProperty('--rv-delay', (el.matches('.cell') ? (i % 3) * 90 + Math.floor(i / 3) * 60 : i * 90) + 'ms');
+      el.classList.add('rv');
+      if (el.getBoundingClientRect().bottom < 0) { el.classList.add('in'); return; } // уже прокручено выше — не прятать
+      io.observe(el);
+    });
+  }
+
+
+  // Видеофон первого экрана: ролики сменяют друг друга с плавным переходом (два <video> по очереди).
+  // Свои файлы лежат в папке video/ рядом со страницей; ролики Pixabay — Pixabay Content License
+  // (коммерческое использование без указания автора). Ролик, который не загрузился, пропускается;
+  // пока ни один не играет — рисованный цех. Один ролик по кругу: guest.html?video=N (номер в списке).
+  const HERO_VIDEOS = [
+    'video/robot.mp4',                                                      // 1 робот-манипулятор на линии
+    'video/dashboard.mp4',                                                  // 2 панель мониторинга NEYTRONIX (запись с демо-данными)
+    'video/line.mp4',                                                       // 3 автоматическая линия, крупный план
+    'https://cdn.pixabay.com/video/2021/09/11/88223-606079076_medium.mp4', // 4 автоматическая линия
+    'https://cdn.pixabay.com/video/2018/03/09/14900-259623335_medium.mp4', // 5 сетевое оборудование, огни портов
+    'https://cdn.pixabay.com/video/2020/07/02/43629-436237628_large.mp4'   // 6 задвижка на трубопроводе
+  ];
+  const CLIP_MAX = 12;  // секунд на ролик, не больше
+  // Не подошли для АСУТП: Pixabay 330501 (промплощадка ночью), 67364 (НПЗ).
+  // Для портала ЦРМЗ (металлообработка), не для АСУТП: Pixabay 295489 (шлифовка), 12543 (болгарка), 40054 (цех),
+  // Coverr «Factory machine» — cdn.coverr.co/videos/coverr-factory-machine-5792/720p.mp4
+  const hv = $('heroVideo'), hv2 = $('heroVideo2');
+  if (hv && hv2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const vq = +new URLSearchParams(location.search).get('video');
+    let list = HERO_VIDEOS[vq - 1] ? [HERO_VIDEOS[vq - 1]] : HERO_VIDEOS.slice();
+    const box = hv.parentElement, players = [hv, hv2];
+    let cur = 0, idx = -1, timer = 0, fails = 0;
+    const load = (v, i) => { v.src = list[i]; v.load(); };
+    const next = () => {
+      if (!list.length) return;
+      const v = players[cur ^ 1], from = players[cur];
+      idx = (idx + 1) % list.length;
+      v.loop = list.length === 1;
+      load(v, idx);
+      v.oncanplay = () => {
+        v.oncanplay = null; fails = 0;
+        v.currentTime = 0; v.play().catch(() => {});
+        v.classList.add('on'); from.classList.remove('on'); box.classList.add('has-video');
+        cur ^= 1;
+        setTimeout(() => { from.pause(); }, 1300);
+        clearTimeout(timer);
+        if (list.length > 1) {
+          const d = isFinite(v.duration) && v.duration > 1 ? Math.min(v.duration - 1.2, CLIP_MAX) : CLIP_MAX;
+          timer = setTimeout(next, d * 1000);
+        }
+      };
+      v.onerror = () => {
+        v.onerror = null; v.oncanplay = null;
+        list.splice(idx, 1); idx--;
+        if (++fails <= HERO_VIDEOS.length) next();
+      };
+    };
+    next();
+  }
+
+  // Меню-бургер
+  const nav = $('nav'), burger = $('burger');
+  burger.addEventListener('click', () => { const o = nav.classList.toggle('open'); burger.setAttribute('aria-expanded', o); });
+  const hdr = document.querySelector('header'), mmBg = $('mmBg');
+  const canHover = matchMedia('(hover: hover) and (min-width: 1181px)');
+  const syncMM = () => { const o = !!nav.querySelector('.dd-b[aria-expanded=true]') && innerWidth > 1180; hdr.classList.toggle('mm-open', o); mmBg.classList.toggle('on', o); };
+  const closeMM = () => { nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); syncMM(); };
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('.dd-b');
+    if (b) { if (canHover.matches) { openMM(b); return; } const o = b.getAttribute('aria-expanded') !== 'true'; nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', false)); b.setAttribute('aria-expanded', o); syncMM(); return; }
+    if (e.target.closest('a')) { nav.classList.remove('open'); burger.setAttribute('aria-expanded', false); closeMM(); }
+  });
+  mmBg.addEventListener('click', closeMM);
+  document.addEventListener('click', e => { if (!e.target.closest('header')) closeMM(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMM(); });
+  addEventListener('resize', syncMM);
+  // Компьютер: меню открывается при наведении; закрытие с паузой, чтобы панель не мигала при переводе курсора
+  let mmT = 0;
+  const openMM = b => { clearTimeout(mmT); if (b.getAttribute('aria-expanded') === 'true') return; nav.querySelectorAll('.dd-b').forEach(x => x.setAttribute('aria-expanded', x === b)); syncMM(); };
+  nav.querySelectorAll('.dd').forEach(dd => {
+    dd.addEventListener('mouseenter', () => { if (canHover.matches) { clearTimeout(mmT); mmT = setTimeout(() => openMM(dd.querySelector('.dd-b')), 30); } });
+  });
+  hdr.addEventListener('mouseleave', () => { if (canHover.matches) { clearTimeout(mmT); mmT = setTimeout(closeMM, 160); } });
+  hdr.addEventListener('mouseenter', () => { if (canHover.matches && nav.querySelector('.dd-b[aria-expanded=true]')) clearTimeout(mmT); });
+
+  // Закреплённая шапка: после первых ~160 px прокрутки шапка фиксируется сверху на белом фоне
+  const onScrollHdr = () => hdr.classList.toggle('stuck', scrollY > 160);
+  addEventListener('scroll', onScrollHdr, {passive:true}); onScrollHdr();
+  // Кнопка «Наверх»: появляется после первого экрана, плавно прокручивает к началу
+  const toTop = $('toTop');
+  const onScrollTop = () => toTop.classList.toggle('on', scrollY > innerHeight * .8);
+  addEventListener('scroll', onScrollTop, {passive:true}); onScrollTop();
+  toTop.addEventListener('click', () => scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+  toTop.setAttribute('aria-label', lang === 'uz' ? 'Yuqoriga' : 'Наверх');
+
+  renderAll();
+  for (const k of Object.keys(DATA)) load(k).then(v => { DATA[k] = v; renderAll(); });
+}
+</script>
+</body>
+</html>
